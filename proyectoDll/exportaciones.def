@@ -1,0 +1,7 @@
+LIBRARY "Dll"
+
+EXPORTS
+
+HelloWorld						@1					
+
+EnableProcessPrivilege			@2
