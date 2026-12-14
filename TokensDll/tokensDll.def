@@ -1,0 +1,5 @@
+LIBRARY "TokensDll"
+
+EXPORTS
+
+EnableProcessPrivilege	@1

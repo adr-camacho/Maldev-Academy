@@ -1,53 +1,8 @@
 #include <Windows.h>
 #include <stdio.h>
+#include <helpers.h>
 
-//---------------------------------------------------------------------------------------------------------------------------------
-// [+] HelloWorld: Función exportable de prueba que muestra un cuadro de mensaje clásico de Win32.
-//                 Usa WINAPI (__stdcall en x86) para seguir la convención estándar de la API de Windows.
-//---------------------------------------------------------------------------------------------------------------------------------
-
-VOID WINAPI HelloWorld(VOID)
-{
-	MessageBoxA(NULL, "HelloWorld", "Mensaje Dll", MB_ICONINFORMATION);
-}
-
-//----------------------------------------------------------------------------------------------------------------------------------
-// [+] PrintErrorWin32: Función auxiliar interna (static) para traducir un código de error Win32 (DWORD)
-//                      a su mensaje descriptivo del sistema operativo.
-//                      Al usar FORMAT_MESSAGE_ALLOCATE_BUFFER, Windows reserva memoria en el local heap
-//                      y escribe el puntero en lpMsgBuf; esa memoria debe liberarse siempre con LocalFree().
-//----------------------------------------------------------------------------------------------------------------------------------
-
-static void PrintErrorWin32(DWORD dwError)
-{
-	LPWSTR lpMsgBuf = NULL;
-
-	// 1_ Solicitar al sistema el texto de error para dwError y pedir que asigne el búfer automáticamente
-	DWORD dwChars = FormatMessageW(
-		FORMAT_MESSAGE_ALLOCATE_BUFFER |
-		FORMAT_MESSAGE_FROM_SYSTEM |
-		FORMAT_MESSAGE_IGNORE_INSERTS,
-		NULL,
-		dwError,
-		MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
-		(LPWSTR)&lpMsgBuf,
-		0,
-		NULL
-	);
-
-	// 2_ Si FormatMessageW devolvió caracteres (> 0) y un puntero válido, mostrar el mensaje
-	if (dwChars > 0 && lpMsgBuf != NULL)
-	{
-		fwprintf(stderr, L"Error %lu: %ls", dwError, lpMsgBuf);
-
-		// 3_ Liberar el búfer asignado por FORMAT_MESSAGE_ALLOCATE_BUFFER usando LocalFree (no free())
-		LocalFree(lpMsgBuf);
-	}
-	else
-	{
-		fwprintf(stderr, L"Error %lu: sin descripcion disponible.\n", dwError);
-	}
-}
+typedef VOID(WINAPI* PFN_PRINTERRORWIN32)(DWORD dwErrorCode);
 
 //----------------------------------------------------------------------------------------------------------------------------------
 // [+] EnableProcessPrivilege: Habilita o deshabilita un privilegio concreto en el token de acceso primario
@@ -57,16 +12,21 @@ static void PrintErrorWin32(DWORD dwError)
 //                             Devuelve TRUE si el privilegio quedó asignado y habilitado; FALSE en caso contrario.
 //----------------------------------------------------------------------------------------------------------------------------------
 
-BOOL EnableProcessPrivilege(_In_ HANDLE hProcess, _In_ LPCWSTR lpcwNamePrivilege)
+BOOL EnableProcessPrivilege(HANDLE hProcess, LPCWSTR lpcwNamePrivilege)
 {
 	HANDLE hToken = NULL;
 	LUID luid = { 0 };
 	TOKEN_PRIVILEGES TokenPrivileges = { 0 };
 	BOOL bResult = FALSE;
 	DWORD dwError = ERROR_SUCCESS;
+	HANDLE hHelpersDLL = LoadLibraryA("HelpersDLL");
 
 	// Validación defensiva de parámetros de entrada antes de invocar APIs del sistema
 	if (!hProcess || !lpcwNamePrivilege) return FALSE;
+
+	// // Resolver el puntero a PrintErrorWin32 exportada por HelpersDll.dll para mostrar mensajes de error Win32
+	PFN_PRINTERRORWIN32 pfnPrintErrorWin32 = (PFN_PRINTERRORWIN32)GetProcAddress(hHelpersDLL, "PrintErrorWin32");
+	if (pfnPrintErrorWin32 == NULL) return FALSE;
 
 	// 1_ Abrir el token de acceso primario del proceso con permisos para consultar y ajustar privilegios
 	if (!OpenProcessToken(hProcess, TOKEN_QUERY | TOKEN_ADJUST_PRIVILEGES, &hToken))
@@ -74,7 +34,7 @@ BOOL EnableProcessPrivilege(_In_ HANDLE hProcess, _In_ LPCWSTR lpcwNamePrivilege
 		// Guardar GetLastError() de inmediato antes de llamar a printf o PrintErrorWin32
 		dwError = GetLastError();
 		printf("OpenProcessToken fallo con error: %lu\n", dwError);
-		PrintErrorWin32(dwError);
+		pfnPrintErrorWin32(dwError);
 		goto _END_OF_FUNCTION;
 	}
 
@@ -83,7 +43,7 @@ BOOL EnableProcessPrivilege(_In_ HANDLE hProcess, _In_ LPCWSTR lpcwNamePrivilege
 	{
 		dwError = GetLastError();
 		printf("LookupPrivilegeValueW fallo con error: %lu\n", dwError);
-		PrintErrorWin32(dwError);
+		pfnPrintErrorWin32(dwError);
 		goto _END_OF_FUNCTION;
 	}
 
@@ -101,7 +61,7 @@ BOOL EnableProcessPrivilege(_In_ HANDLE hProcess, _In_ LPCWSTR lpcwNamePrivilege
 	{
 		dwError = GetLastError();
 		printf("AdjustTokenPrivileges fallo con error: %lu\n", dwError);
-		PrintErrorWin32(dwError);
+		pfnPrintErrorWin32(dwError);
 		goto _END_OF_FUNCTION;
 	}
 
@@ -118,7 +78,7 @@ BOOL EnableProcessPrivilege(_In_ HANDLE hProcess, _In_ LPCWSTR lpcwNamePrivilege
 	if (dwError != ERROR_SUCCESS)
 	{
 		printf("AdjustTokenPrivileges fallo con error: %lu\n", dwError);
-		PrintErrorWin32(dwError);
+		pfnPrintErrorWin32(dwError);
 		goto _END_OF_FUNCTION;
 	}
 

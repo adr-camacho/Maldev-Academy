@@ -1,0 +1,5 @@
+LIBRARY "HelpersDll"
+
+EXPORTS
+
+PrintErrorWin32		@1

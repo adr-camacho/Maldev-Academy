@@ -15,7 +15,7 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="funcionesExportadas.c">
+    <ClCompile Include="funcionesExpuestas.c">
       <Filter>Archivos de origen</Filter>
     </ClCompile>
     <ClCompile Include="exportaciones.def">

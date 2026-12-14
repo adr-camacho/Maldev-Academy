@@ -1,28 +1,35 @@
 #include <Windows.h>
 #include <stdio.h>
 
-typedef VOID(WINAPI* PFN_HELLOWORLD)(VOID);
+typedef BOOL(WINAPI* PFN_ENABLEPROCESSPRIVILEGE)(HANDLE hProcess, LPCWSTR lpcwNamePrivilege);
 
 int main(void)
 {
-    HMODULE hModule = LoadLibraryA("Dll.dll");
-    if (hModule == NULL)
+
+ //---------------------------------------------------------------------------------------------
+ // [*] Funcion EnableProcessPrivilege cargada desde TokensDll.dll
+ //---------------------------------------------------------------------------------------------
+
+    HMODULE hModuleTokens = LoadLibraryA("TokensDll");
+
+    if (hModuleTokens == NULL)
     {
-        printf("Error al cargar Dll.dll. Codigo: %lu\n", GetLastError());
+        printf("Error al cargar TokensDll.dll. Codigo: %lu\n", GetLastError());
+        return 1;
+    }
+    
+    printf("[+] TokensDll.dll cargada correctamente en: %p\n", (void*)hModuleTokens);
+
+    PFN_ENABLEPROCESSPRIVILEGE pfnEnableProcessPrivilege = (PFN_ENABLEPROCESSPRIVILEGE)GetProcAddress(hModuleTokens, "EnableProcessPrivilege");
+    if (pfnEnableProcessPrivilege == NULL)
+    {
+        printf("[-] No se encontro 'EnableProcessPrivilege'. Codigo: %lu\n", GetLastError());
+        FreeLibrary(hModuleTokens);
         return 1;
     }
 
-    printf("[+] Dll.dll cargada correctamente en: %p\n", (void*)hModule);
+    printf("[+] pfnEnableProcessPrivilege cargada correctamente en: %p\n", (void*)pfnEnableProcessPrivilege);
 
-    PFN_HELLOWORLD pfnHelloWorld = (PFN_HELLOWORLD)GetProcAddress(hModule, "HelloWorld");
-    if (pfnHelloWorld == NULL)
-    {
-        printf("[-] No se encontro 'HelloWorld'. Codigo: %lu\n", GetLastError());
-        FreeLibrary(hModule);
-        return 1;
-    }
+    FreeLibrary(hModuleTokens);
 
-    pfnHelloWorld();
-    FreeLibrary(hModule);
-    return 0;
 }

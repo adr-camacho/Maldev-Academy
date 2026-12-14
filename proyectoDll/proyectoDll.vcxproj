@@ -157,7 +157,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</DeploymentContent>
     </ClCompile>
-    <ClCompile Include="funcionesExportadas.c" />
+    <ClCompile Include="funcionesExpuestas.c" />
   </ItemGroup>
   <ItemGroup>
     <None Include="dllMain.c" />
