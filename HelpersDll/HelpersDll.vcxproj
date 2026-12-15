@@ -161,6 +161,7 @@
     </None>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="CommonMacros.h" />
     <ClInclude Include="helpers.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

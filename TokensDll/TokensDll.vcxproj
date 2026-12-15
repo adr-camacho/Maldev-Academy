@@ -157,6 +157,7 @@
     <ClCompile Include="tokens.c" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="CommonMacros.h" />
     <ClInclude Include="tokens.h" />
   </ItemGroup>
   <ItemGroup>

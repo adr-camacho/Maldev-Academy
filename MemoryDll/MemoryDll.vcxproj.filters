@@ -15,15 +15,15 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="funcionesExpuestas.c">
+    <ClCompile Include="dllmain.c">
       <Filter>Archivos de origen</Filter>
     </ClCompile>
-    <ClCompile Include="exportaciones.def">
+    <ClCompile Include="memoryDll.c">
       <Filter>Archivos de origen</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="dllMain.c">
+    <None Include="memoryDll.def">
       <Filter>Archivos de origen</Filter>
     </None>
   </ItemGroup>

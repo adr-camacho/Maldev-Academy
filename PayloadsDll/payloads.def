@@ -1,0 +1,7 @@
+LIBRARY "PayloadsDll"
+
+EXPORTS
+
+GetPayloadFromResource	@1
+
+ExtractPayloadCopyFromResource	@2

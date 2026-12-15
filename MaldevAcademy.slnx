@@ -4,7 +4,9 @@
     <Platform Name="x86" />
   </Configurations>
   <Project Path="ConsoleApplication/ConsoleApplication.vcxproj" Id="99e9ff97-d658-44e5-a6ce-52e9b7ff78a6" />
+  <Project Path="CryptoDll/CryptoDll.vcxproj" Id="6f790d35-576d-4d11-a5bd-7c41885769f4" />
   <Project Path="HelpersDll/HelpersDll.vcxproj" Id="a156ef27-3deb-4a03-b19f-9dff29e790b4" />
+  <Project Path="MemoryDll/MemoryDll.vcxproj" Id="809bc311-3ddf-4ad3-b40b-26c9df42ded6" />
   <Project Path="PayloadsDll/PayloadsDll.vcxproj" Id="cb87413f-bd63-4a46-90d3-2578186b9a46" />
   <Project Path="ProcessDll/ProcessDll.vcxproj" Id="dbf72d5f-e52d-4c9c-b07c-ef78c49fc615" />
   <Project Path="TokensDll/TokensDll.vcxproj" Id="6ab8ee7f-4d70-444e-a10e-90b8acee0ea0" />
