@@ -2,3 +2,4 @@ LIBRARY:	"MemoryDll"
 
 EXPORTS
 
+GetMemoryRegionInfo		@1

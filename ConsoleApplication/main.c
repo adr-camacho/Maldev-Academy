@@ -1,5 +1,6 @@
 #include <Windows.h>
 #include <stdio.h>
+#include <CommonMacros.h>
 
 typedef BOOL(WINAPI* PFN_ENABLEPROCESSPRIVILEGE)(HANDLE hProcess, LPCWSTR lpcwNamePrivilege);
 
@@ -7,7 +8,7 @@ int main(void)
 {
 
  //---------------------------------------------------------------------------------------------
- // [*] Funcion EnableProcessPrivilege cargada desde TokensDll.dll
+ // [*] Funcion EnableProcessPrivilege cargada desde TokensDll
  //---------------------------------------------------------------------------------------------
 
     HMODULE hModuleTokens = LoadLibraryA("TokensDll");
@@ -31,5 +32,11 @@ int main(void)
     printf("[+] pfnEnableProcessPrivilege cargada correctamente en: %p\n", (void*)pfnEnableProcessPrivilege);
 
     FreeLibrary(hModuleTokens);
+
+//---------------------------------------------------------------------------------------------
+// [*] Funcion EnableProcessPrivilege cargada desde MemoryDll
+//---------------------------------------------------------------------------------------------
+
+    
 
 }

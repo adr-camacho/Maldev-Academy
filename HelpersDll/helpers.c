@@ -7,7 +7,7 @@
 //                      y escribe el puntero en lpMsgBuf; esa memoria debe liberarse siempre con LocalFree().
 //----------------------------------------------------------------------------------------------------------------------------------
 
-VOID PrintErrorWin32(DWORD dwError)
+VOID PrintErrorWin32(_In_ DWORD dwError)
 {
 	LPWSTR lpMsgBuf = NULL;
 

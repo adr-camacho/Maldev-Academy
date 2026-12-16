@@ -28,9 +28,6 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="CommonMacros.h">
-      <Filter>Archivos de encabezado</Filter>
-    </ClInclude>
     <ClInclude Include="payloads.h">
       <Filter>Archivos de encabezado</Filter>
     </ClInclude>
