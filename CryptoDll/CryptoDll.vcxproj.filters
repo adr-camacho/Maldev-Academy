@@ -18,5 +18,18 @@
     <ClCompile Include="dllmain.c">
       <Filter>Archivos de origen</Filter>
     </ClCompile>
+    <ClCompile Include="cryptoDll.c">
+      <Filter>Archivos de origen</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="cryptoDll.def">
+      <Filter>Archivos de origen</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="cryptoDll.h">
+      <Filter>Archivos de encabezado</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
