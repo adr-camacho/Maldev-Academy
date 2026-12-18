@@ -18,17 +18,17 @@
     <ClCompile Include="dllmain.c">
       <Filter>Archivos de origen</Filter>
     </ClCompile>
-    <ClCompile Include="cryptoDll.c">
+    <ClCompile Include="crypto.c">
       <Filter>Archivos de origen</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="cryptoDll.def">
+    <None Include="crypto.def">
       <Filter>Archivos de origen</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="cryptoDll.h">
+    <ClInclude Include="crypto.h">
       <Filter>Archivos de encabezado</Filter>
     </ClInclude>
   </ItemGroup>

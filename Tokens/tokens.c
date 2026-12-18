@@ -4,11 +4,18 @@
 
 typedef VOID(WINAPI* PFN_PRINTERRORWIN32)(_In_ DWORD dwErrorCode);
 
+//__________________________________________________________________________________________________________________________________
+//----------------------------------------------------------------------------------------------------------------------------------
+// [+] Tokens: Manipulacion de tokens de acceso y ajuste de privilegios de proceso
+//----------------------------------------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------
+
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] EnableProcessPrivilege: Habilita un privilegio concreto en el token de acceso primario
 //                             del proceso indicado (por ejemplo, SeDebugPrivilege).
-//                             - hProcess: handle a un proceso abierto con permisos suficientes.
-//                             - lpcwNamePrivilege: nombre del privilegio en cadena Unicode (LPCWSTR).
+//                             Requiere los siguientes parametros:
+//                                  - hProcess: handle a un proceso abierto con permisos suficientes.
+//                                  - lpcwNamePrivilege: nombre del privilegio en cadena Unicode (LPCWSTR).
 //                             Devuelve TRUE si el privilegio quedo asignado y habilitado; FALSE en caso contrario.
 //----------------------------------------------------------------------------------------------------------------------------------
 BOOL EnableProcessPrivilege(
@@ -17,29 +24,28 @@ BOOL EnableProcessPrivilege(
 )
 {
     HANDLE hToken = NULL;
-    HMODULE hHelpersDLL = NULL;
+    HMODULE hHelpers = NULL;
     PFN_PRINTERRORWIN32 pfnPrintErrorWin32 = NULL;
     LUID luid = { 0 };
     TOKEN_PRIVILEGES TokenPrivileges = { 0 };
     BOOL bResult = FALSE;
     DWORD dwError = ERROR_SUCCESS;
 
-    // 0. Validacion defensiva de parametros de entrada antes de cargar DLLs o invocar APIs
     if (!hProcess || !lpcwNamePrivilege)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         return FALSE;
     }
 
-    hHelpersDLL = LoadLibraryA("HelpersDll.dll");
-    if (hHelpersDLL == NULL)
+    hHelpers = LoadLibraryA("HelpersDll.dll");
+    if (hHelpers == NULL)
     {
         dwError = GetLastError();
         printf("[-] LoadLibraryA fallo con error: %lu\n", (unsigned long)dwError);
         goto _END_OF_FUNCTION;
     }
 
-    pfnPrintErrorWin32 = (PFN_PRINTERRORWIN32)GetProcAddress(hHelpersDLL, "PrintErrorWin32");
+    pfnPrintErrorWin32 = (PFN_PRINTERRORWIN32)GetProcAddress(hHelpers, "PrintErrorWin32");
     if (pfnPrintErrorWin32 == NULL)
     {
         dwError = GetLastError();
@@ -99,9 +105,9 @@ _END_OF_FUNCTION:
     {
         CloseHandle(hToken);
     }
-    if (hHelpersDLL != NULL)
+    if (hHelpers != NULL)
     {
-        FreeLibrary(hHelpersDLL);
+        FreeLibrary(hHelpers);
     }
     if (!bResult && dwError != ERROR_SUCCESS)
     {

@@ -1,4 +1,4 @@
-LIBRARY "TokensDll"
+LIBRARY Tokens
 
 EXPORTS
 

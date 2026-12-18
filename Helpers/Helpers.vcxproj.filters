@@ -18,18 +18,18 @@
     <ClCompile Include="dllmain.c">
       <Filter>Archivos de origen</Filter>
     </ClCompile>
-    <ClCompile Include="tokens.c">
+    <ClCompile Include="helpers.c">
       <Filter>Archivos de origen</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="tokens.h">
-      <Filter>Archivos de encabezado</Filter>
-    </ClInclude>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="tokensDll.def">
+    <None Include="helpers.def">
       <Filter>Archivos de origen</Filter>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="helpers.h">
+      <Filter>Archivos de encabezado</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

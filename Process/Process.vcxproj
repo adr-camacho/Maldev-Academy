@@ -24,6 +24,7 @@
     <ProjectGuid>{dbf72d5f-e52d-4c9c-b07c-ef78c49fc615}</ProjectGuid>
     <RootNamespace>ProcessDll</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>Process</ProjectName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">

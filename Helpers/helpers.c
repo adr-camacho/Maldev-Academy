@@ -1,10 +1,18 @@
 #include <Windows.h>
 #include <stdio.h>
 
+//__________________________________________________________________________________________________________________________________
+//----------------------------------------------------------------------------------------------------------------------------------
+// [+] Funciones Helper: Utilidades compartidas de diagnostico y depuracion para todos los modulos de la solucion
+//----------------------------------------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------
+
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] PrintErrorWin32: Función auxiliar para traducir un código de error Win32 (DWORD) a su mensaje descriptivo del sistema operativo.
 //                      Al usar FORMAT_MESSAGE_ALLOCATE_BUFFER, Windows reserva memoria en el local heap
 //                      y escribe el puntero en lpMsgBuf; esa memoria debe liberarse siempre con LocalFree().
+//						Requiere los siguientes parametros:
+//                                  - dwError: 
 //----------------------------------------------------------------------------------------------------------------------------------
 
 VOID PrintErrorWin32(_In_ DWORD dwError)

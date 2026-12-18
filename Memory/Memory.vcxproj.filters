@@ -18,17 +18,17 @@
     <ClCompile Include="dllmain.c">
       <Filter>Archivos de origen</Filter>
     </ClCompile>
-    <ClCompile Include="helpers.c">
+    <ClCompile Include="memory.c">
       <Filter>Archivos de origen</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="HelpersDll.def">
+    <None Include="memory.def">
       <Filter>Archivos de origen</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="helpers.h">
+    <ClInclude Include="memory.h">
       <Filter>Archivos de encabezado</Filter>
     </ClInclude>
   </ItemGroup>

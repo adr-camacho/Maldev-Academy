@@ -1,4 +1,4 @@
-LIBRARY "HelpersDll"
+LIBRARY Helpers
 
 EXPORTS
 

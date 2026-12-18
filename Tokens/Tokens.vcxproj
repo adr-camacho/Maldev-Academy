@@ -24,6 +24,7 @@
     <ProjectGuid>{6ab8ee7f-4d70-444e-a10e-90b8acee0ea0}</ProjectGuid>
     <RootNamespace>TokensDll</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>Tokens</ProjectName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
@@ -161,7 +162,7 @@
     <ClInclude Include="tokens.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="tokensDll.def">
+    <None Include="tokens.def">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
     </None>
   </ItemGroup>

@@ -1,0 +1,6 @@
+LIBRARY Payloads
+
+EXPORTS
+
+GetPayloadFromResource			@1
+ExtractPayloadCopyFromResource	@2
