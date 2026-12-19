@@ -14,7 +14,6 @@
 //						Requiere los siguientes parametros:
 //                                  - dwError: 
 //----------------------------------------------------------------------------------------------------------------------------------
-
 VOID PrintErrorWin32(_In_ DWORD dwError)
 {
 	LPWSTR lpMsgBuf = NULL;

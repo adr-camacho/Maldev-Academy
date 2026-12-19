@@ -1,13 +1,12 @@
 #include <Windows.h>
-#include <stdio.h>
-#include "helpers.h"
 #include "CommonMacros.h"
+#include "encryption.h"
+#include "helpers.h"
 
 //__________________________________________________________________________________________________________________________________
 //----------------------------------------------------------------------------------------------------------------------------------
-// [+] CryptoDll - Cifrado y Ofuscacion de Payload:
-//                      - Modulo de cifrado y ofuscacion que implementa variantes progresivas de XOR, RC4, AES
-//                        y tecnicas de ofuscacion basadas en direcciones IPv4/IPv6, direcciones MAC y cadenas UUID.
+// [+] Encryption - Cifrado de Payload:
+//                      - Modulo de cifrado que implementa variantes progresivas de XOR, RC4, AES
 //                      - Cada funcion opera in-place o sobre un buffer de salida, 
 //                        siguiendo el patron BOOL + SetLastError + single-exit.
 //----------------------------------------------------------------------------------------------------------------------------------
@@ -28,7 +27,6 @@
 //                        - bKey: Clave de 1 byte
 //                  Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
 //----------------------------------------------------------------------------------------------------------------------------------
-
 BOOL XorByOneKey(
     _Inout_ PBYTE pShellcode,
     _In_ SIZE_T szShellcode,
@@ -63,7 +61,6 @@ _END_OF_FUNCTION:
 //                          - bKey: Clave de 1 byte
 //                    Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
 //----------------------------------------------------------------------------------------------------------------------------------
-
 BOOL XorByIndexKey(
     _Inout_ PBYTE pShellcode,
     _In_ SIZE_T szShellcode,
@@ -183,14 +180,6 @@ _END_OF_FUNCTION:
 //                    - szLength: El tamaño de la clave especificada, en bytes.
 //              Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
 //----------------------------------------------------------------------------------------------------------------------------------
-
-typedef struct _Rc4Context
-{
-    unsigned int i;
-    unsigned int j;
-    unsigned char permutations[256];
-} Rc4Context, *PRc4Context;
-
 BOOL Rc4Init(
     _In_ PRc4Context pRc4Context,
     _In_ const unsigned char* pKey,
@@ -234,14 +223,15 @@ _END_OF_FUNCTION:
 
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] RC4Cipher: Genera el keystream y lo aplica al buffer de entrada.
+// 
 //                Requiere los siguientes parametros:
 //                      - pRc4Context: Un puntero a una estructura Rc4Context inicializada.
 //                      - pInput: Un puntero al buffer que contiene los datos a procesar.
 //                      - pOutput: Un puntero al buffer que recibira los datos procesados.
 //                      - szLength: El numero de bytes a procesar del buffer de entrada.
+// 
 //                Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
 //----------------------------------------------------------------------------------------------------------------------------------
-
 BOOL Rc4Cipher(
     _In_ PRc4Context pRc4Context,
     _In_ const unsigned char* pInput,
@@ -284,32 +274,22 @@ BOOL Rc4Cipher(
 
     bResult = TRUE;
 
- _END_OF_FUNCTION:
+_END_OF_FUNCTION:
     return bResult;
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] Rc4ViaSystemFunction032: Prepara los buffers de claves y datos, resuelve la direccion de SystemFunction032 desde Advapi32,
 //                              y luego la invoca para transformar el buffer de payload proporcionado in situ.
+// 
 //                              Requiere los siguientes parametros:
 //                                      - pRc4Key: La direccion base de la clave especificada por el usuario.
 //                                      - pPayloadData: La direccion base del buffer que sera descifrado o cifrado.
 //                                      - dwRc4KeySize: El tamaño de la clave especificada en pRc4Key en bytes.
 //                                      - dwPayloadSize: El tamaño del buffer de payload especificado en pPayloadData en bytes.
+// 
 //                              Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
 //----------------------------------------------------------------------------------------------------------------------------------
-typedef struct _USTRING
-{
-    DWORD dwLength;
-    DWORD dwMaximumLength;
-    PVOID pBuffer;
-} USTRING, *PUSTRING;
-
-typedef NTSTATUS(NTAPI* fnSystemFunction032)(
-    struct USTRING* data,
-    struct USTRING* key
-    );
-
 BOOL Rc4ViaSystemFunction032(
     _In_ PBYTE pRc4Key,
     _In_ PBYTE pPayloadData,
@@ -344,35 +324,30 @@ BOOL Rc4ViaSystemFunction032(
     hHelpers = LoadLibraryA("Helpers");
     if (!hHelpers)
     {
-        dwError = GetLastError();
         FAIL_AND_EXIT("Helpers", &dwError);
     }
 
     pfnPrintErrorWin32 = (PFN_PRINTERRORWIN32)GetProcAddress(hHelpers, "PrintErrorWin32");
     if (!pfnPrintErrorWin32)
     {
-        dwError = GetLastError();
         FAIL_AND_EXIT("pfnPrintErrorWin32", &dwError);
     }
 
     hAdvapi32 = LoadLibraryA("Advapi32");
     if (!hAdvapi32)
     {
-        dwError = GetLastError();
         FAIL_AND_EXIT_EX("Advapi32", &dwError, pfnPrintErrorWin32);
     }
 
     systemFunction032 = (fnSystemFunction032)GetProcAddress(hAdvapi32, "SystemFunction032");
     if (!systemFunction032)
     {
-        dwError = GetLastError();
         FAIL_AND_EXIT_EX("SystemFunction032", &dwError, pfnPrintErrorWin32);
     }
 
     STATUS = systemFunction032(&dataStruct, &keyStruct);
     if (STATUS != 0x00)
     {
-        dwError = GetLastError();
         FAIL_AND_EXIT("STATUS", &dwError);
     }
 
@@ -395,37 +370,84 @@ _END_OF_FUNCTION:
 }
 //__________________________________________________________________________________________________________________________________
 //----------------------------------------------------------------------------------------------------------------------------------
-// [+] Cifrado de Payload - AES
+// [+] Cifrado de Payload - AES: Cifrado de payloads usando AES-256-CNB mediante la API de criptografia de Windows (BCrypt)
+//                               y la biblioteca Tiny-AES-C.
 //----------------------------------------------------------------------------------------------------------------------------------
 //----------------------------------------------------------------------------------------------------------------------------------
 
-
-
-
-
-
-//__________________________________________________________________________________________________________________________________
 //----------------------------------------------------------------------------------------------------------------------------------
-// [+] Ofuscacion de Payload - Direcciones IPv4/IPv6
+// [i] AesBCryptEncrypt: Cifra un buffer de texto plano de longitud arbitraria usando AES-256-CNB. 
+//                       Recibe un buffer de texto plano, una clave de 32 bytes y un Vector de Inicializacion (IV) de 16 bytes,
+//                       luego devuelve un buffer de texto cifrado recien asignado y su tamaño.
+// 
+//                       Las APIs BCrypt usadas por la funcion son las siguientes:
+//                              - BCryptOpenAlgorithmProvider.
+//                              - BCryptGetProperty.
+//                              - BCryptSetProperty.
+//                              - BCryptGenerateSymmetricKey.
+//                              - BCryptEncrypt.
+//                              - BCryptDestroyKey.
+//                              - BCryptCloseAlgorithmProvider.
+// 
+//                       Requiere los siguientes parametros:
+//                              - pPlainText: Un puntero al buffer de texto plano a cifrar.
+//                              - dwPlainSize: El tamaño del texto plano a cifrar, en bytes.
+//                              - pKey: Un puntero a la clave AES-256 de 32 bytes.
+//                              - pIv: Un puntero al Vector de Inicializacion de 16 bytes usado por el modo CNB.
+//                              - ppCypherText: Un puntero a una variable que recibe la direccion del buffer recien asignado.
+//                                               El llamador es responsable de liberar este buffer usando HeapFree.
+//                              - pdwCypherSize: Un puntero a una variable que recibe el tamaño del buffer de text cifrado, en bytes.
+// 
+//                       Cada llamada a BCrypt se valida usando la macro BCRYPT_SUCCESS, que verifica si el valor devuelto
+//                       indica exito. En caso de fallo, la funcion salta a una unica etiqueta de limpieza, _END_OF_FUNCTION,
+//                       que libera cualquier handle, y asignacion de heap existente hasta ese punto. La funcion solo reporta exito
+//                       estableciendo bResult = TRUE al final de la ruta exitosa, lo que significa que cualquier salida temprana
+//                       a traves de la etiqueta de limpieza deja bResult como FALSE y los punteros de salida sin modificar.
 //----------------------------------------------------------------------------------------------------------------------------------
-//----------------------------------------------------------------------------------------------------------------------------------
+#define AES_IV_SIZE 256
 
+BOOL AesBCryptEncrypt(
+    _In_ PBYTE pPlainText,
+    _In_ DWORD dwPlainSize,
+    _In_ PBYTE pKey,
+    _In_ PBYTE pIv,
+    _Out_ PBYTE* ppCypherText,
+    _Out_ PDWORD pdwCypherSize
+)
+{
+    NTSTATUS ntStatus = 0x00;
+    BCRYPT_ALG_HANDLE hAlgorithm = NULL;
+    BCRYPT_KEY_HANDLE hKey = NULL;
+    ULONG cbResult = NULL;
+    ULONG cbKeyObject = NULL;
+    PBYTE pbKeyObject = NULL;
+    PBYTE pbCipherText = NULL;
+    ULONG cbCipherText = NULL;
+    BYTE pIvCopy[AES_IV_SIZE] = { 0 };
+    BOOL bResult = FALSE;
 
+    if (!pPlainText || !dwPlainSize || !pKey || !pIv || !ppCypherText || !pdwCypherSize)
+    {
+        SetLastError(ERROR_INVALID_PARAMETER);
+        goto _END_OF_FUNCTION;
+    }
 
+    memcpy(pIvCopy, pIv, AES_IV_SIZE);
 
-//__________________________________________________________________________________________________________________________________
-//----------------------------------------------------------------------------------------------------------------------------------
-// [+] Ofuscacion de Payload - Direcciones MAC
-//----------------------------------------------------------------------------------------------------------------------------------
-//----------------------------------------------------------------------------------------------------------------------------------
+    ntStatus = BCryptOpenAlgorithmProvider(&hAlgorithm, BCRYPT_AES_ALGORITHM, NULL, 0);
+    if (!BCRYPT_SUCCESS(ntStatus))
+    {
+        FAIL_AND_EXIT("BCryptOpenAlgorithmProvider", &ntStatus);
+    }
 
+    ntStatus = BCryptGetProperty
 
+        ntStatus = BCryptSetProperty
+        ntStatus = BCryptGenerateSymmetricKey
+        ntStatus = BCryptEncrypt
+        ntStatus = BCryptDestroyKey
+        ntStatus = BCryptCloseAlgorithmProvider
 
-
-
-
-//__________________________________________________________________________________________________________________________________
-//----------------------------------------------------------------------------------------------------------------------------------
-// [+] Ofuscacion de Payload - Cadenas UUID
-//----------------------------------------------------------------------------------------------------------------------------------
-//----------------------------------------------------------------------------------------------------------------------------------
+        _END_OF_FUNCTION :
+    return bResult;
+}

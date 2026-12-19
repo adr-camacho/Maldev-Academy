@@ -1,8 +1,0 @@
-LIBRARY CryptoDll
-
-EXPORTS
-
-XorByOneKey				@1
-XorByIndexKey			@2
-XorByInputKey			@3
-XorRollingByInputKey	@4

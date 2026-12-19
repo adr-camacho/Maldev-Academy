@@ -1,0 +1,12 @@
+LIBRARY Encryption
+
+EXPORTS
+
+XorByOneKey						@1
+XorByIndexKey					@2
+XorByInputKey					@3
+XorRollingByInputKey			@4
+Rc4Init							@5
+Rc4Cipher						@6
+Rc4ViaSystemFunction032			@7
+AesBCryptEncrypt				@8

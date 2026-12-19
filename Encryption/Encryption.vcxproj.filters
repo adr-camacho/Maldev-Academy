@@ -18,18 +18,18 @@
     <ClCompile Include="dllmain.c">
       <Filter>Archivos de origen</Filter>
     </ClCompile>
-    <ClCompile Include="crypto.c">
+    <ClCompile Include="encryption.c">
       <Filter>Archivos de origen</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="crypto.def">
-      <Filter>Archivos de origen</Filter>
-    </None>
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="crypto.h">
+    <ClInclude Include="encryption.h">
       <Filter>Archivos de encabezado</Filter>
     </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="encryption.def">
+      <Filter>Archivos de origen</Filter>
+    </None>
   </ItemGroup>
 </Project>
