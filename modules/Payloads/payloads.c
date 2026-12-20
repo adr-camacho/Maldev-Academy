@@ -44,26 +44,26 @@ BOOL GetPayloadFromResource(
     hRsrc = FindResourceW(hModule, MAKEINTRESOURCEW(dwRscId), RT_RCDATA);
     if (hRsrc == NULL)
     {
-        FAIL_AND_EXIT("FindResourceW", &dwError);
+        FAIL_AND_EXIT_WIN32("FindResourceW", &dwError);
     }
 
 
     dwPayloadSize = SizeofResource(hModule, hRsrc);
     if (dwPayloadSize == 0)
     {
-        FAIL_AND_EXIT("SizeofResource", &dwError);
+        FAIL_AND_EXIT_WIN32("SizeofResource", &dwError);
     }
 
     hGlobal = LoadResource(hModule, hRsrc);
     if (hGlobal == NULL)
     {
-        FAIL_AND_EXIT("LoadResource", &dwError);
+        FAIL_AND_EXIT_WIN32("LoadResource", &dwError);
     }
 
     pPayloadAddress = LockResource(hGlobal);
     if (pPayloadAddress == NULL)
     {
-        FAIL_AND_EXIT("LockResource", &dwError);
+        FAIL_AND_EXIT_WIN32("LockResource", &dwError);
     }
 
     *ppPayloadData = pPayloadAddress;
@@ -112,7 +112,7 @@ BOOL ExtractPayloadCopyFromResource(
 
     if (!GetPayloadFromResource(hModule, dwRscId, &pRawData, &dwSize))
     {
-        FAIL_AND_EXIT("GetPayloadFromResource", &dwError);
+        FAIL_AND_EXIT_WIN32("GetPayloadFromResource", &dwError);
     }
 
     if (dwSize == 0)
@@ -124,7 +124,7 @@ BOOL ExtractPayloadCopyFromResource(
     pHeapCopy = HeapAlloc(GetProcessHeap(), 0, dwSize);
     if (pHeapCopy == NULL)
     {
-        FAIL_AND_EXIT("HeapAlloc", &dwError);
+        FAIL_AND_EXIT_WIN32("HeapAlloc", &dwError);
     }
 
     memcpy(pHeapCopy, pRawData, dwSize);

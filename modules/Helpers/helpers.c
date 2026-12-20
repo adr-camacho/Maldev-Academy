@@ -12,7 +12,7 @@
 //                      Al usar FORMAT_MESSAGE_ALLOCATE_BUFFER, Windows reserva memoria en el local heap
 //                      y escribe el puntero en lpMsgBuf; esa memoria debe liberarse siempre con LocalFree().
 //						Requiere los siguientes parametros:
-//                                  - dwError: 
+//                                  - dwError: El codigo de error Win32 a traducir.
 //----------------------------------------------------------------------------------------------------------------------------------
 VOID PrintErrorWin32(_In_ DWORD dwError)
 {

@@ -80,7 +80,7 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>$(SolutionDir)modules\common; $(SolutionDir)modules\Helpers</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)common; $(SolutionDir)modules\Helpers</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -103,7 +103,7 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>$(SolutionDir)modules\common; $(SolutionDir)modules\Helpers</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)common; $(SolutionDir)modules\Helpers</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -124,7 +124,7 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>$(SolutionDir)modules\common; $(SolutionDir)modules\Helpers</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)common; $(SolutionDir)modules\Helpers</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -147,7 +147,7 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>$(SolutionDir)modules\common; $(SolutionDir)modules\Helpers</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)common; $(SolutionDir)modules\Helpers</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>

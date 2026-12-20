@@ -35,8 +35,8 @@
 // [i] Macro para funciones que devuelven NTSTATUS (BCrypt, Nt*, etc.) con salida unica a _END_OF_FUNCTION:
 //     Almacena el NTSTATUS recibido, muestra el codigo y salta a la limpieza.
 //----------------------------------------------------------------------------------------------------------------------------------
-#define FAIL_AND_EXIT_NT(apiName, ntStatus) do { \
-    printf("[-] %s fallo con NTSTATUS: 0x%08X\n", (apiName), (unsigned int)(ntStatus)); \
+#define FAIL_AND_EXIT_NT(apiName, pNtStatus) do { \
+    printf("[-] %s fallo con NTSTATUS: 0x%08X\n", (apiName), (unsigned int)(*(pNtStatus))); \
     goto _END_OF_FUNCTION; \
 } while (0)
 

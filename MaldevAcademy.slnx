@@ -3,6 +3,9 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Folder Name="/common/">
+    <File Path="common/CommonMacros.h" />
+  </Folder>
   <Folder Name="/modules/">
     <Project Path="modules/APIHocking/APIHocking.vcxproj" Id="ff6b2d92-e92d-4bde-89fa-461ca395bf0b" />
     <Project Path="modules/Encryption/Encryption.vcxproj" Id="6629f9c8-3809-489e-a369-1b748bb17385" />

@@ -36,7 +36,7 @@ BOOL WINAPI GetMemoryRegionInfo(
 
     if (VirtualQuery(lpcAddress, lpMbi, sizeof(*lpMbi)) == 0)
     {
-        FAIL_AND_EXIT("VirtualQuery", &dwError);
+        FAIL_AND_EXIT_WIN32("VirtualQuery", &dwError);
     }
 
     bResult = TRUE;
@@ -80,14 +80,14 @@ BOOL WINAPI GetMemoryInfoTargetProcess(
 
     if (!hProcess)
     {
-        FAIL_AND_EXIT("OpenProcess", &dwError);
+        FAIL_AND_EXIT_WIN32("OpenProcess", &dwError);
     }
 
     ZeroMemory(lpMbi, sizeof(*lpMbi));
 
     if (VirtualQueryEx(hProcess, lpcRemoteAddress, lpMbi, sizeof(*lpMbi)) == 0)
     {
-        FAIL_AND_EXIT("VirtualQuery", &dwError);
+        FAIL_AND_EXIT_WIN32("VirtualQuery", &dwError);
     }
 
     bResult = TRUE;

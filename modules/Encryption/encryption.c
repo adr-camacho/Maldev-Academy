@@ -164,12 +164,6 @@ _END_OF_FUNCTION:
     return bResult;
 }
 
-//__________________________________________________________________________________________________________________________________
-//----------------------------------------------------------------------------------------------------------------------------------
-// [+] Cifrado de Payload - RC4: Variantes progresivas de RC4 para cifrado de payload en memoria
-//----------------------------------------------------------------------------------------------------------------------------------
-//----------------------------------------------------------------------------------------------------------------------------------
-
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] Rc4Init: Inicializa el estado de RC4 usando la clave proporcionada.
 //              El estado interno utilizado por la implementacion de RC4 se almacena en el struct Rc4Context.
@@ -324,31 +318,31 @@ BOOL Rc4ViaSystemFunction032(
     hHelpers = LoadLibraryA("Helpers");
     if (!hHelpers)
     {
-        FAIL_AND_EXIT("Helpers", &dwError);
+        FAIL_AND_EXIT_WIN32("Helpers", &dwError);
     }
 
     pfnPrintErrorWin32 = (PFN_PRINTERRORWIN32)GetProcAddress(hHelpers, "PrintErrorWin32");
     if (!pfnPrintErrorWin32)
     {
-        FAIL_AND_EXIT("pfnPrintErrorWin32", &dwError);
+        FAIL_AND_EXIT_WIN32("pfnPrintErrorWin32", &dwError);
     }
 
     hAdvapi32 = LoadLibraryA("Advapi32");
     if (!hAdvapi32)
     {
-        FAIL_AND_EXIT_EX("Advapi32", &dwError, pfnPrintErrorWin32);
+        FAIL_AND_EXIT_WIN32_PF("Advapi32", &dwError, pfnPrintErrorWin32);
     }
 
     systemFunction032 = (fnSystemFunction032)GetProcAddress(hAdvapi32, "SystemFunction032");
     if (!systemFunction032)
     {
-        FAIL_AND_EXIT_EX("SystemFunction032", &dwError, pfnPrintErrorWin32);
+        FAIL_AND_EXIT_WIN32_PF("SystemFunction032", &dwError, pfnPrintErrorWin32);
     }
 
     STATUS = systemFunction032(&dataStruct, &keyStruct);
     if (STATUS != 0x00)
     {
-        FAIL_AND_EXIT("STATUS", &dwError);
+        FAIL_AND_EXIT_NT("SystemFunction032", &STATUS);
     }
 
     bResult = TRUE;
@@ -368,15 +362,16 @@ _END_OF_FUNCTION:
     }
     return bResult;
 }
+
 //__________________________________________________________________________________________________________________________________
 //----------------------------------------------------------------------------------------------------------------------------------
-// [+] Cifrado de Payload - AES: Cifrado de payloads usando AES-256-CNB mediante la API de criptografia de Windows (BCrypt)
+// [+] Cifrado de Payload - AES: Cifrado de payloads usando AES-256-CBC mediante la API de criptografia de Windows (BCrypt)
 //                               y la biblioteca Tiny-AES-C.
 //----------------------------------------------------------------------------------------------------------------------------------
 //----------------------------------------------------------------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------------------------------------------------------------
-// [i] AesBCryptEncrypt: Cifra un buffer de texto plano de longitud arbitraria usando AES-256-CNB. 
+// [i] AesBCryptEncrypt: Cifra un buffer de texto plano de longitud arbitraria usando AES-256-CBC. 
 //                       Recibe un buffer de texto plano, una clave de 32 bytes y un Vector de Inicializacion (IV) de 16 bytes,
 //                       luego devuelve un buffer de texto cifrado recien asignado y su tamaño.
 // 
@@ -393,7 +388,7 @@ _END_OF_FUNCTION:
 //                              - pPlainText: Un puntero al buffer de texto plano a cifrar.
 //                              - dwPlainSize: El tamaño del texto plano a cifrar, en bytes.
 //                              - pKey: Un puntero a la clave AES-256 de 32 bytes.
-//                              - pIv: Un puntero al Vector de Inicializacion de 16 bytes usado por el modo CNB.
+//                              - pIv: Un puntero al Vector de Inicializacion de 16 bytes usado por el modo CBC.
 //                              - ppCypherText: Un puntero a una variable que recibe la direccion del buffer recien asignado.
 //                                               El llamador es responsable de liberar este buffer usando HeapFree.
 //                              - pdwCypherSize: Un puntero a una variable que recibe el tamaño del buffer de text cifrado, en bytes.
@@ -405,6 +400,7 @@ _END_OF_FUNCTION:
 //                       a traves de la etiqueta de limpieza deja bResult como FALSE y los punteros de salida sin modificar.
 //----------------------------------------------------------------------------------------------------------------------------------
 #define AES_IV_SIZE 16
+#define AES_KEY_SIZE 32
 
 BOOL AesBCryptEncrypt(
     _In_ PBYTE pPlainText,
@@ -418,15 +414,15 @@ BOOL AesBCryptEncrypt(
     NTSTATUS ntStatus = 0x00;
     BCRYPT_ALG_HANDLE hAlgorithm = NULL;
     BCRYPT_KEY_HANDLE hKey = NULL;
-    ULONG cbResult = NULL;
-    ULONG cbKeyObject = NULL;
+    ULONG cbResult = 0;
+    ULONG cbKeyObject = 0;
     PBYTE pbKeyObject = NULL;
     PBYTE pbCipherText = NULL;
-    ULONG cbCipherText = NULL;
+    ULONG cbCipherText = 0;
     BYTE pIvCopy[AES_IV_SIZE] = { 0 };
     BOOL bResult = FALSE;
 
-    if (!pPlainText || !dwPlainSize || !pKey || !pIv || !ppCypherText || !pdwCypherSize)
+    if (!pPlainText || dwPlainSize == 0 || !pKey || !pIv || !ppCypherText || !pdwCypherSize)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
@@ -437,17 +433,71 @@ BOOL AesBCryptEncrypt(
     ntStatus = BCryptOpenAlgorithmProvider(&hAlgorithm, BCRYPT_AES_ALGORITHM, NULL, 0);
     if (!BCRYPT_SUCCESS(ntStatus))
     {
-        FAIL_AND_EXIT("BCryptOpenAlgorithmProvider", &ntStatus);
+        FAIL_AND_EXIT_NT("BCryptOpenAlgorithmProvider", &ntStatus);
     }
 
-    ntStatus = BCryptGetProperty
+    ntStatus = BCryptGetProperty(hAlgorithm, BCRYPT_OBJECT_LENGTH, (PBYTE)&cbKeyObject, sizeof(DWORD), &cbResult, 0);
+    if (!BCRYPT_SUCCESS(ntStatus))
+    {
+        FAIL_AND_EXIT_NT("BCryptGetProperty", &ntStatus);
+    }
 
-        ntStatus = BCryptSetProperty
-        ntStatus = BCryptGenerateSymmetricKey
-        ntStatus = BCryptEncrypt
-        ntStatus = BCryptDestroyKey
-        ntStatus = BCryptCloseAlgorithmProvider
+    pbKeyObject = (PBYTE)HeapAlloc(GetProcessHeap(), 0, cbKeyObject);
+    if (!pbKeyObject)
+    {
+        goto _END_OF_FUNCTION;
+    }
 
-        _END_OF_FUNCTION :
+    ntStatus = BCryptSetProperty(hAlgorithm, BCRYPT_CHAINING_MODE, (PBYTE)BCRYPT_CHAIN_MODE_CBC, sizeof(BCRYPT_CHAIN_MODE_CBC), 0);
+    if (!BCRYPT_SUCCESS(ntStatus))
+    {
+        FAIL_AND_EXIT_NT("BCryptSetProperty", &ntStatus);
+    }
+
+    ntStatus = BCryptGenerateSymmetricKey(hAlgorithm, &hKey, pbKeyObject, cbKeyObject, pKey, AES_KEY_SIZE, 0);
+    if (!BCRYPT_SUCCESS(ntStatus))
+    {
+        FAIL_AND_EXIT_NT("BCryptGenerateSymmetricKey", &ntStatus);
+    }
+
+    ntStatus = BCryptEncrypt(hKey, pPlainText, (ULONG)dwPlainSize, NULL, pIvCopy, AES_IV_SIZE, NULL, 0, &cbCipherText, BCRYPT_BLOCK_PADDING);
+    if (!BCRYPT_SUCCESS(ntStatus))
+    {
+        FAIL_AND_EXIT_NT("BCryptEncrypt", &ntStatus);
+    }
+
+    pbCipherText = (PBYTE)HeapAlloc(GetProcessHeap(), 0, cbCipherText);
+    if (!pbCipherText)
+    {
+        goto _END_OF_FUNCTION;
+    }
+
+    ntStatus = BCryptEncrypt(hKey, pPlainText, (ULONG)dwPlainSize, NULL, pIvCopy, AES_IV_SIZE, pbCipherText, cbCipherText, &cbResult, BCRYPT_BLOCK_PADDING);
+    if (!BCRYPT_SUCCESS(ntStatus))
+    {
+        FAIL_AND_EXIT_NT("BCryptEncrypt", &ntStatus);
+    }
+
+    *ppCypherText = pbCipherText;
+    *pdwCypherSize = (DWORD)cbResult;
+    bResult = TRUE;
+
+ _END_OF_FUNCTION:
+    if (hKey)
+    {
+        BCryptDestroyKey(hKey);
+    }
+    if (hAlgorithm)
+    {
+        BCryptCloseAlgorithmProvider(hAlgorithm, 0);
+    }
+    if (pbKeyObject)
+    {
+        HeapFree(GetProcessHeap(), 0, pbKeyObject);
+    }
+    if (pbCipherText && !bResult)
+    {
+        HeapFree(GetProcessHeap(), 0, pbCipherText);
+    }
     return bResult;
 }

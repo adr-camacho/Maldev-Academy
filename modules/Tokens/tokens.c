@@ -37,32 +37,30 @@ BOOL EnableProcessPrivilege(
         return FALSE;
     }
 
-    hHelpers = LoadLibraryA("HelpersDll.dll");
+    hHelpers = LoadLibraryA("Helpers.dll");
     if (hHelpers == NULL)
     {
         dwError = GetLastError();
-        printf("[-] LoadLibraryA fallo con error: %lu\n", (unsigned long)dwError);
+        printf("[-] LoadLibraryA fallo con error: %lu\n", dwError);
         goto _END_OF_FUNCTION;
     }
 
     pfnPrintErrorWin32 = (PFN_PRINTERRORWIN32)GetProcAddress(hHelpers, "PrintErrorWin32");
     if (pfnPrintErrorWin32 == NULL)
     {
-        dwError = GetLastError();
-        printf("[-] GetProcAddress fallo con error: %lu\n", (unsigned long)dwError);
-        goto _END_OF_FUNCTION;
+        FAIL_AND_EXIT_WIN32("pfnPrintErrorWin32", &dwError);
     }
 
     // 1. Abrir el token de acceso primario del proceso con permisos para consultar y ajustar privilegios
     if (!OpenProcessToken(hProcess, TOKEN_QUERY | TOKEN_ADJUST_PRIVILEGES, &hToken))
     {
-        FAIL_AND_EXIT_EX("OpenProcessToken", &dwError, pfnPrintErrorWin32);
+        FAIL_AND_EXIT_WIN32_PF("OpenProcessToken", &dwError, pfnPrintErrorWin32);
     }
 
     // 2. Resolver el nombre del privilegio (ej. L"SeDebugPrivilege") a su LUID local en este sistema
     if (!LookupPrivilegeValueW(NULL, lpcwNamePrivilege, &luid))
     {
-        FAIL_AND_EXIT_EX("LookupPrivilegeValueW", &dwError, pfnPrintErrorWin32);
+        FAIL_AND_EXIT_WIN32_PF("LookupPrivilegeValueW", &dwError, pfnPrintErrorWin32);
     }
 
     // 3. Preparar la estructura TOKEN_PRIVILEGES para 1 privilegio marcado como SE_PRIVILEGE_ENABLED
@@ -77,24 +75,20 @@ BOOL EnableProcessPrivilege(
     // 4. Aplicar el cambio de privilegios sobre el token del proceso
     if (!AdjustTokenPrivileges(hToken, FALSE, &TokenPrivileges, sizeof(TOKEN_PRIVILEGES), NULL, NULL))
     {
-        FAIL_AND_EXIT_EX("AdjustTokenPrivileges", &dwError, pfnPrintErrorWin32);
+        FAIL_AND_EXIT_WIN32_PF("AdjustTokenPrivileges", &dwError, pfnPrintErrorWin32);
     }
 
     // 5. Comprobar GetLastError() tras AdjustTokenPrivileges:
     //    AdjustTokenPrivileges puede devolver TRUE y aun asi dejar GetLastError() en ERROR_NOT_ALL_ASSIGNED
     dwError = GetLastError();
-
     if (dwError == ERROR_NOT_ALL_ASSIGNED)
     {
-        printf("[-] El privilegio solicitado no esta presente en el Token\n");
-        goto _END_OF_FUNCTION;
+        FAIL_AND_EXIT_WIN32("[-] El privilegio solicitado no esta presente en el Token\n", &dwError);
     }
 
     if (dwError != ERROR_SUCCESS)
     {
-        printf("[-] AdjustTokenPrivileges fallo con error: %lu\n", (unsigned long)dwError);
-        pfnPrintErrorWin32(dwError);
-        goto _END_OF_FUNCTION;
+        FAIL_AND_EXIT_WIN32_PF("AdjustTokenPrivileges", &dwError, pfnPrintErrorWin32);
     }
 
     printf("[+] El privilegio '%ls' fue habilitado correctamente\n", lpcwNamePrivilege);

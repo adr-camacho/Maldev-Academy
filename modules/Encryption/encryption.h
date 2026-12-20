@@ -34,7 +34,7 @@ typedef BOOL(*PFN_XORBYINPUTKEY)(
     _In_ SIZE_T szShellcode,
     _In_ const BYTE* pbKey,
     _In_ SIZE_T szKeySize
-    );
+);
 
 BOOL XorRollingByInputKey(
     _Inout_ PBYTE pShellcode,
@@ -47,7 +47,7 @@ typedef BOOL(*PFN_XORROLLINGBYINPUTKEY)(
     _In_ SIZE_T szShellcode,
     _In_ const BYTE* pbKey,
     _In_ SIZE_T szKeySize
-    );
+);
 
 typedef struct _Rc4Context
 {
@@ -65,7 +65,7 @@ typedef BOOL(*PFN_RC4INIT)(
     _In_ PRc4Context pRc4Context,
     _In_ const unsigned char* pKey,
     _In_ size_t szLength
-    );
+);
 
 BOOL Rc4Cipher(
     _In_ PRc4Context pRc4Context,
@@ -78,7 +78,7 @@ typedef BOOL(*PFN_RC4CIPHER)(
     _In_ const unsigned char* pInput,
     _Out_ unsigned char* pOutput,
     _In_ size_t szLength
-    );
+);
 
 typedef struct _USTRING
 {
@@ -88,9 +88,9 @@ typedef struct _USTRING
 } USTRING, * PUSTRING;
 
 typedef NTSTATUS(NTAPI* fnSystemFunction032)(
-    struct USTRING* data,
-    struct USTRING* key
-    );
+    PUSTRING data,
+    PUSTRING key
+);
 
 BOOL Rc4ViaSystemFunction032(
     _In_ PBYTE pRc4Key,
@@ -103,7 +103,7 @@ typedef BOOL(*PFN_RC4VIASYSTEMFUNCTION032)(
     _In_ PBYTE pPayloadData,
     _In_ DWORD dwRc4KeySize,
     _In_ DWORD dwPayloadSize
-    );
+);
 
 BOOL AesBCryptEncrypt(
     _In_ PBYTE pPlainText,
@@ -120,4 +120,4 @@ typedef BOOL(*PFN_AESCRYPTENCRYPT)(
     _In_ PBYTE pIv,
     _Out_ PBYTE* ppCypherText,
     _Out_ PDWORD pdwCypherSize
-    );
+);
