@@ -3,25 +3,29 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="modules/APIHocking/APIHocking.vcxproj" Id="ff6b2d92-e92d-4bde-89fa-461ca395bf0b" />
+  <Folder Name="/modules/">
+    <Project Path="modules/APIHocking/APIHocking.vcxproj" Id="ff6b2d92-e92d-4bde-89fa-461ca395bf0b" />
+    <Project Path="modules/Encryption/Encryption.vcxproj" Id="6629f9c8-3809-489e-a369-1b748bb17385" />
+    <Project Path="modules/Helpers/Helpers.vcxproj" Id="a156ef27-3deb-4a03-b19f-9dff29e790b4" />
+    <Project Path="modules/Memory/Memory.vcxproj" Id="809bc311-3ddf-4ad3-b40b-26c9df42ded6" />
+    <Project Path="modules/Obfuscation/Obfuscation.vcxproj" Id="5b5765ec-11a6-4aaa-8af1-15c9a762b793" />
+    <Project Path="modules/Payloads/Payloads.vcxproj" Id="cb87413f-bd63-4a46-90d3-2578186b9a46" />
+    <Project Path="modules/Process/Process.vcxproj" Id="dbf72d5f-e52d-4c9c-b07c-ef78c49fc615" />
+    <Project Path="modules/Syscalls/Syscalls.vcxproj" Id="8f42c58a-860f-43a0-bc8f-2559e903244d" />
+    <Project Path="modules/Thread/Thread.vcxproj" Id="bcbe8915-c162-4263-933c-20c463b528d1" />
+    <Project Path="modules/Tokens/Tokens.vcxproj" Id="6ab8ee7f-4d70-444e-a10e-90b8acee0ea0" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TestAPIHocking/TestAPIHocking.vcxproj" Id="c6e4134d-45a6-49dc-baa4-47bfa17f23b5" />
+    <Project Path="tests/TestEncryption/TestEncryption.vcxproj" Id="fc60b362-77a7-4766-865d-7bfdbd661baf" />
+    <Project Path="tests/TestHelpers/TestHelpers.vcxproj" Id="4825cb39-771f-491b-884a-0e7135870500" />
+    <Project Path="tests/TestMemory/TestMemory.vcxproj" Id="b6e6917c-bd6e-4e83-a809-8b49543e3983" />
+    <Project Path="tests/TestObfuscation/TestObfuscation.vcxproj" Id="f087dd39-7cb8-445a-84cc-a5be2d336bdb" />
+    <Project Path="tests/TestPayloads/TestPayloads.vcxproj" Id="4638c746-1dac-4e80-9dc8-eacea035d1c4" />
+    <Project Path="tests/TestProcess/TestProcess.vcxproj" Id="44d68ae5-5415-45cc-b076-50a32474b7e5" />
+    <Project Path="tests/TestSyscalls/TestSyscalls.vcxproj" Id="baf414da-5c48-4b70-a203-20bd634f2b9e" />
+    <Project Path="tests/TestThread/TestThread.vcxproj" Id="8aae3064-0a5c-43b9-a178-19fd9da156f4" />
+    <Project Path="tests/TestTokens/TestTokens.vcxproj" Id="e43a80a0-1e36-4b69-955a-ad9851589067" />
+  </Folder>
   <Project Path="ConsoleApplication/ConsoleApplication.vcxproj" Id="99e9ff97-d658-44e5-a6ce-52e9b7ff78a6" />
-  <Project Path="modules/Encryption/Encryption.vcxproj" Id="6629f9c8-3809-489e-a369-1b748bb17385" />
-  <Project Path="modules/Helpers/Helpers.vcxproj" Id="a156ef27-3deb-4a03-b19f-9dff29e790b4" />
-  <Project Path="modules/Memory/Memory.vcxproj" Id="809bc311-3ddf-4ad3-b40b-26c9df42ded6" />
-  <Project Path="modules/Obfuscation/Obfuscation.vcxproj" Id="5b5765ec-11a6-4aaa-8af1-15c9a762b793" />
-  <Project Path="modules/Payloads/Payloads.vcxproj" Id="cb87413f-bd63-4a46-90d3-2578186b9a46" />
-  <Project Path="modules/Process/Process.vcxproj" Id="dbf72d5f-e52d-4c9c-b07c-ef78c49fc615" />
-  <Project Path="modules/Syscalls/Syscalls.vcxproj" Id="8f42c58a-860f-43a0-bc8f-2559e903244d" />
-  <Project Path="tests/TestAPIHocking/TestAPIHocking.vcxproj" Id="c6e4134d-45a6-49dc-baa4-47bfa17f23b5" />
-  <Project Path="tests/TestEncryption/TestEncryption.vcxproj" Id="fc60b362-77a7-4766-865d-7bfdbd661baf" />
-  <Project Path="tests/TestHelpers/TestHelpers.vcxproj" Id="4825cb39-771f-491b-884a-0e7135870500" />
-  <Project Path="tests/TestMemory/TestMemory.vcxproj" Id="b6e6917c-bd6e-4e83-a809-8b49543e3983" />
-  <Project Path="tests/TestObfuscation/TestObfuscation.vcxproj" Id="f087dd39-7cb8-445a-84cc-a5be2d336bdb" />
-  <Project Path="tests/TestPayloads/TestPayloads.vcxproj" Id="4638c746-1dac-4e80-9dc8-eacea035d1c4" />
-  <Project Path="tests/TestProcess/TestProcess.vcxproj" Id="44d68ae5-5415-45cc-b076-50a32474b7e5" />
-  <Project Path="tests/TestSyscalls/TestSyscalls.vcxproj" Id="baf414da-5c48-4b70-a203-20bd634f2b9e" />
-  <Project Path="tests/TestThread/TestThread.vcxproj" Id="8aae3064-0a5c-43b9-a178-19fd9da156f4" />
-  <Project Path="tests/TestTokens/TestTokens.vcxproj" Id="e43a80a0-1e36-4b69-955a-ad9851589067" />
-  <Project Path="modules/Thread/Thread.vcxproj" Id="bcbe8915-c162-4263-933c-20c463b528d1" />
-  <Project Path="modules/Tokens/Tokens.vcxproj" Id="6ab8ee7f-4d70-444e-a10e-90b8acee0ea0" />
 </Solution>

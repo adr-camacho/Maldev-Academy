@@ -1,33 +1,30 @@
-# HelpersDll
+# Helpers
 
-> Área funcional: **Utilidades y funciones auxiliares**
-> Parte de la solución [Maldev Academy](../README.md). Uso formativo / laboratorio.
+> **Utilidades compartidas de diagnostico y depuracion para todos los modulos de la solucion.**
+> Parte de la solucion [Maldev Academy](../README.md).
 
-## 🎯 Propósito
+## Proposito
 
-<!-- Una o dos frases tuyas: qué resuelve este módulo dentro del conjunto. -->
+Modulo base de utilidades comunes. Proporciona funciones auxiliares de diagnostico
+que el resto de modulos cargan dinamicamente en tiempo de ejecucion via
+`LoadLibrary` + `GetProcAddress`.
 
-## 📖 Conceptos del curso que cubre
+## Funciones exportadas
 
-<!-- Lista de los conceptos/lecciones de Maldev Academy que trabajas aquí. -->
--
--
+| Funcion | Descripcion |
+|---------|-------------|
+| `PrintErrorWin32` | Traduce un codigo de error Win32 (`DWORD`) a su mensaje descriptivo usando `FormatMessageW`. |
 
-## 🧩 Componentes
+## Componentes
 
-| Archivo        | Rol |
-|----------------|-----|
-| `dllmain.c`    | Punto de entrada de la DLL |
-| <!-- archivo --> | <!-- rol --> |
+| Archivo | Rol |
+|---------|-----|
+| `helpers.c` | Implementacion de las funciones auxiliares |
+| `helpers.h` | Prototipos y typedefs (`PFN_PRINTERRORWIN32`) |
+| `helpers.def` | Exports de la DLL (ordinal @1) |
+| `dllmain.c` | Punto de entrada de la DLL |
 
-## 🔗 Dependencias
+## Dependencias
 
-<!-- Otros módulos de la solución de los que depende (p. ej. HelpersDll) y APIs/SDK. -->
-
-## 🛡️ Notas de detección (blue team)
-
-<!-- Telemetría que genera y cómo lo cazaría un defensor. Referencia MITRE ATT&CK si aplica. -->
-
-## 📝 Notas propias
-
-<!-- Dudas, problemas encontrados, mejoras pendientes. -->
+- `common/CommonMacros.h`
+- Win32 API: `FormatMessageW`, `LocalFree`

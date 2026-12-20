@@ -1,33 +1,31 @@
-# PayloadsDll
+# Payloads
 
-> Área funcional: **Gestión de payloads**
-> Parte de la solución [Maldev Academy](../README.md). Uso formativo / laboratorio.
+> **Extraccion y gestion de payloads embebidos como recursos del ejecutable.**
+> Parte de la solucion [Maldev Academy](../README.md).
 
-## 🎯 Propósito
+## Proposito
 
-<!-- Una o dos frases tuyas: qué resuelve este módulo dentro del conjunto. -->
+Proporciona funciones para localizar y extraer payloads almacenados como recursos
+`RT_RCDATA` dentro de un ejecutable, tanto como puntero directo al recurso como
+en copia independiente en heap.
 
-## 📖 Conceptos del curso que cubre
+## Funciones exportadas
 
-<!-- Lista de los conceptos/lecciones de Maldev Academy que trabajas aquí. -->
--
--
+| Funcion | Descripcion |
+|---------|-------------|
+| `GetPayloadFromResource` | Obtiene puntero y tamanio de un recurso `RT_RCDATA` via `FindResource` / `LoadResource` / `LockResource` |
+| `ExtractPayloadCopyFromResource` | Extrae una copia del recurso en un buffer de heap asignado con `HeapAlloc` |
 
-## 🧩 Componentes
+## Componentes
 
-| Archivo        | Rol |
-|----------------|-----|
-| `dllmain.c`    | Punto de entrada de la DLL |
-| <!-- archivo --> | <!-- rol --> |
+| Archivo | Rol |
+|---------|-----|
+| `payloads.c` | Implementacion de las funciones de extraccion de recursos |
+| `payloads.h` | Typedefs (`PFN_*`) para carga dinamica |
+| `payloads.def` | Exports de la DLL (ordinales @1-@2) |
+| `dllmain.c` | Punto de entrada de la DLL |
 
-## 🔗 Dependencias
+## Dependencias
 
-<!-- Otros módulos de la solución de los que depende (p. ej. HelpersDll) y APIs/SDK. -->
-
-## 🛡️ Notas de detección (blue team)
-
-<!-- Telemetría que genera y cómo lo cazaría un defensor. Referencia MITRE ATT&CK si aplica. -->
-
-## 📝 Notas propias
-
-<!-- Dudas, problemas encontrados, mejoras pendientes. -->
+- `common/CommonMacros.h`
+- Win32 API: `FindResourceW`, `LoadResource`, `LockResource`, `SizeofResource`, `HeapAlloc`, `HeapFree`

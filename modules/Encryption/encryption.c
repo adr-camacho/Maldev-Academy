@@ -404,7 +404,7 @@ _END_OF_FUNCTION:
 //                       estableciendo bResult = TRUE al final de la ruta exitosa, lo que significa que cualquier salida temprana
 //                       a traves de la etiqueta de limpieza deja bResult como FALSE y los punteros de salida sin modificar.
 //----------------------------------------------------------------------------------------------------------------------------------
-#define AES_IV_SIZE 256
+#define AES_IV_SIZE 16
 
 BOOL AesBCryptEncrypt(
     _In_ PBYTE pPlainText,

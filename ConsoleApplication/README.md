@@ -1,33 +1,21 @@
 # ConsoleApplication
 
-> Área funcional: **Ejecutable de orquestación / pruebas**
-> Parte de la solución [Maldev Academy](../README.md). Uso formativo / laboratorio.
+> **Ejecutable de orquestacion principal.**
+> Parte de la solucion [Maldev Academy](../README.md).
 
-## 🎯 Propósito
+## Proposito
 
-<!-- Una o dos frases tuyas: qué resuelve este módulo dentro del conjunto. -->
+Aplicacion de consola que actua como punto de entrada y orquestador de la solucion.
+Carga las DLLs de los modulos en tiempo de ejecucion via `LoadLibrary` +
+`GetProcAddress` y ejecuta las funciones exportadas para demostrar su uso.
 
-## 📖 Conceptos del curso que cubre
+## Componentes
 
-<!-- Lista de los conceptos/lecciones de Maldev Academy que trabajas aquí. -->
--
--
+| Archivo | Rol |
+|---------|-----|
+| `main.c` | Funcion `main` y logica de orquestacion |
 
-## 🧩 Componentes
+## Dependencias
 
-| Archivo        | Rol |
-|----------------|-----|
-| `dllmain.c`    | Punto de entrada de la DLL |
-| <!-- archivo --> | <!-- rol --> |
-
-## 🔗 Dependencias
-
-<!-- Otros módulos de la solución de los que depende (p. ej. HelpersDll) y APIs/SDK. -->
-
-## 🛡️ Notas de detección (blue team)
-
-<!-- Telemetría que genera y cómo lo cazaría un defensor. Referencia MITRE ATT&CK si aplica. -->
-
-## 📝 Notas propias
-
-<!-- Dudas, problemas encontrados, mejoras pendientes. -->
+- Todos los modulos DLL de la solucion (carga dinamica en runtime)
+- `common/CommonMacros.h`

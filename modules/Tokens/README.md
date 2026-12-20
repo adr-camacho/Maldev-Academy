@@ -1,33 +1,30 @@
-# TokensDll
+# Tokens
 
-> Área funcional: **Manejo de tokens**
-> Parte de la solución [Maldev Academy](../README.md). Uso formativo / laboratorio.
+> **Manipulacion de tokens de acceso y ajuste de privilegios de proceso.**
+> Parte de la solucion [Maldev Academy](../README.md).
 
-## 🎯 Propósito
+## Proposito
 
-<!-- Una o dos frases tuyas: qué resuelve este módulo dentro del conjunto. -->
+Proporciona funciones para manipular tokens de acceso de procesos, permitiendo
+habilitar privilegios especificos necesarios para operaciones con permisos elevados.
 
-## 📖 Conceptos del curso que cubre
+## Funciones exportadas
 
-<!-- Lista de los conceptos/lecciones de Maldev Academy que trabajas aquí. -->
--
--
+| Funcion | Descripcion |
+|---------|-------------|
+| `EnableProcessPrivilege` | Habilita un privilegio en el token de acceso primario de un proceso (ej. `SeDebugPrivilege`) |
 
-## 🧩 Componentes
+## Componentes
 
-| Archivo        | Rol |
-|----------------|-----|
-| `dllmain.c`    | Punto de entrada de la DLL |
-| <!-- archivo --> | <!-- rol --> |
+| Archivo | Rol |
+|---------|-----|
+| `tokens.c` | Implementacion de las funciones de manipulacion de tokens |
+| `tokens.h` | Typedef (`PFN_ENABLEPROCESSPRIVILEGE`) para carga dinamica |
+| `tokens.def` | Exports de la DLL (ordinal @1) |
+| `dllmain.c` | Punto de entrada de la DLL |
 
-## 🔗 Dependencias
+## Dependencias
 
-<!-- Otros módulos de la solución de los que depende (p. ej. HelpersDll) y APIs/SDK. -->
-
-## 🛡️ Notas de detección (blue team)
-
-<!-- Telemetría que genera y cómo lo cazaría un defensor. Referencia MITRE ATT&CK si aplica. -->
-
-## 📝 Notas propias
-
-<!-- Dudas, problemas encontrados, mejoras pendientes. -->
+- `common/CommonMacros.h`
+- `Helpers` (carga dinamica para `PrintErrorWin32`)
+- Win32 API: `OpenProcessToken`, `LookupPrivilegeValueW`, `AdjustTokenPrivileges`, `CloseHandle`

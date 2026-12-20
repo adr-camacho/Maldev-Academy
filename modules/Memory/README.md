@@ -1,33 +1,30 @@
-# MemoryDll
+# Memory
 
-> Área funcional: **Operaciones de memoria**
-> Parte de la solución [Maldev Academy](../README.md). Uso formativo / laboratorio.
+> **Consulta y manipulacion de regiones de memoria virtual en procesos locales y remotos.**
+> Parte de la solucion [Maldev Academy](../README.md).
 
-## 🎯 Propósito
+## Proposito
 
-<!-- Una o dos frases tuyas: qué resuelve este módulo dentro del conjunto. -->
+Proporciona funciones para inspeccionar regiones de memoria virtual tanto del
+proceso actual como de procesos remotos, usando las APIs de memoria de Win32.
 
-## 📖 Conceptos del curso que cubre
+## Funciones exportadas
 
-<!-- Lista de los conceptos/lecciones de Maldev Academy que trabajas aquí. -->
--
--
+| Funcion | Descripcion |
+|---------|-------------|
+| `GetMemoryRegionInfo` | Consulta la region de memoria de una direccion en el proceso actual via `VirtualQuery` |
+| `GetMemoryInfoTargetProcess` | Consulta la region de memoria de una direccion en un proceso remoto via `VirtualQueryEx` |
 
-## 🧩 Componentes
+## Componentes
 
-| Archivo        | Rol |
-|----------------|-----|
-| `dllmain.c`    | Punto de entrada de la DLL |
-| <!-- archivo --> | <!-- rol --> |
+| Archivo | Rol |
+|---------|-----|
+| `memory.c` | Implementacion de las funciones de consulta de memoria |
+| `memory.h` | Typedefs (`PFN_*`) para carga dinamica |
+| `memory.def` | Exports de la DLL (ordinales @1-@2) |
+| `dllmain.c` | Punto de entrada de la DLL |
 
-## 🔗 Dependencias
+## Dependencias
 
-<!-- Otros módulos de la solución de los que depende (p. ej. HelpersDll) y APIs/SDK. -->
-
-## 🛡️ Notas de detección (blue team)
-
-<!-- Telemetría que genera y cómo lo cazaría un defensor. Referencia MITRE ATT&CK si aplica. -->
-
-## 📝 Notas propias
-
-<!-- Dudas, problemas encontrados, mejoras pendientes. -->
+- `common/CommonMacros.h`
+- Win32 API: `VirtualQuery`, `VirtualQueryEx`, `OpenProcess`, `CloseHandle`

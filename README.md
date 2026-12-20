@@ -1,7 +1,7 @@
 # Maldev Academy — Laboratorio de desarrollo
 
-> Seguimiento personal del curso **Maldev Academy**. Código de laboratorio con
-> fines **formativos** y de investigación en seguridad ofensiva.
+> Seguimiento personal del curso **Maldev Academy**. Codigo de laboratorio con
+> fines **formativos** y de investigacion en seguridad ofensiva.
 
 ![status](https://img.shields.io/badge/estado-en%20progreso-yellow)
 ![lang](https://img.shields.io/badge/lenguaje-C-blue)
@@ -9,108 +9,112 @@
 
 ---
 
-## ⚠️ Aviso legal y ético
+## Aviso legal y etico
 
-Este repositorio contiene código desarrollado como parte de un itinerario
-formativo en seguridad ofensiva (red team). Su único propósito es el
-**aprendizaje y la investigación en entornos de laboratorio controlados y
+Este repositorio contiene codigo desarrollado como parte de un itinerario
+formativo en seguridad ofensiva (red team). Su unico proposito es el
+**aprendizaje y la investigacion en entornos de laboratorio controlados y
 aislados**.
 
-- No debe ejecutarse sobre sistemas, redes o datos sin **autorización expresa
+- No debe ejecutarse sobre sistemas, redes o datos sin **autorizacion expresa
   y por escrito** del propietario.
 - El autor no se responsabiliza del mal uso que terceros puedan hacer de este
   material.
-- El uso no autorizado de estas técnicas puede constituir un delito.
+- El uso no autorizado de estas tecnicas puede constituir un delito.
 
 Si trabajas en un compromiso real, hazlo siempre dentro del alcance (*scope*) y
 las reglas de enfrentamiento (*rules of engagement*) acordadas.
 
 ---
 
-## 📚 Atribución
+## Atribucion
 
-El diseño de los ejercicios y el material original pertenecen a
+El diseno de los ejercicios y el material original pertenecen a
 [**Maldev Academy**](https://maldevacademy.com). Este repositorio recoge mi
-implementación y mis notas siguiendo el curso; **no redistribuye el contenido
-de pago** (temario, vídeos, slides).
-
-<!-- TODO: revisa los términos del curso antes de hacer público este repo y
-     ajusta esta sección / la licencia en consecuencia. -->
+implementacion y mis notas siguiendo el curso; **no redistribuye el contenido
+de pago** (temario, videos, slides).
 
 ---
 
-## 🗂️ Estructura del proyecto
+## Estructura del proyecto
 
-Solución de Visual Studio (`MaldevAcademy.slnx`) organizada en módulos
-independientes. Cada módulo se compila como una DLL con su propio `.def`:
+Solucion de Visual Studio (`MaldevAcademy.slnx`) organizada en modulos
+independientes compilados como DLLs, con proyectos de test unitario por modulo
+y un ejecutable de orquestacion.
 
-| Proyecto             | Área funcional                        | Notas |
-|----------------------|---------------------------------------|-------|
-| `ConsoleApplication` | Ejecutable de orquestación / pruebas  | _TODO_ |
-| `HelpersDll`         | Utilidades y funciones auxiliares     | _TODO_ |
-| `MemoryDll`          | Operaciones de memoria                | _TODO_ |
-| `CryptoDll`          | Rutinas criptográficas / ofuscación   | _TODO_ |
-| `TokensDll`          | Manejo de tokens                      | _TODO_ |
-| `ProcessDll`         | Operaciones sobre procesos            | _TODO_ |
-| `PayloadsDll`        | Gestión de payloads                   | _TODO_ |
+### Modulos (`modules/`)
 
-<!-- Rellena la columna "Notas" con una frase tuya por módulo: qué resuelve y
-     qué concepto del curso cubre. Es lo que demuestra comprensión. -->
+| Modulo | Area funcional | Funciones exportadas |
+|--------|----------------|----------------------|
+| `Helpers` | Utilidades de diagnostico y depuracion | `PrintErrorWin32` |
+| `Encryption` | Cifrado de payloads (XOR, RC4, AES) | `XorByOneKey`, `XorByIndexKey`, `XorByInputKey`, `XorRollingByInputKey`, `Rc4Init`, `Rc4Cipher`, `Rc4ViaSystemFunction032`, `AesBCryptEncrypt` |
+| `Obfuscation` | Ofuscacion de payloads (IPv4/IPv6, MAC, UUID) | En desarrollo |
+| `Memory` | Consulta de regiones de memoria virtual | `GetMemoryRegionInfo`, `GetMemoryInfoTargetProcess` |
+| `Payloads` | Extraccion de payloads embebidos como recursos | `GetPayloadFromResource`, `ExtractPayloadCopyFromResource` |
+| `Tokens` | Manipulacion de tokens de acceso y privilegios | `EnableProcessPrivilege` |
+| `Process` | Enumeracion y manipulacion de procesos | En desarrollo |
+| `APIHocking` | Hooking de APIs | En desarrollo |
+| `Thread` | Operaciones sobre hilos | En desarrollo |
+| `Syscalls` | Invocacion directa de syscalls | En desarrollo |
+
+### Tests (`tests/`)
+
+Un proyecto de consola por modulo para testear las funciones exportadas de forma
+aislada: `TestEncryption`, `TestObfuscation`, `TestMemory`, `TestPayloads`,
+`TestTokens`, `TestProcess`, `TestHelpers`, `TestAPIHocking`, `TestThread`,
+`TestSyscalls`.
+
+### Comun (`common/`)
+
+| Archivo | Descripcion |
+|---------|-------------|
+| `CommonMacros.h` | Macros compartidas: `FAIL_AND_EXIT_WIN32`, `FAIL_AND_EXIT_WIN32_PF`, `FAIL_AND_EXIT_NT`, `ARRAY_COUNT` |
+
+### Orquestador
+
+| Proyecto | Descripcion |
+|----------|-------------|
+| `ConsoleApplication` | Ejecutable principal que carga las DLLs en tiempo de ejecucion via `LoadLibrary` + `GetProcAddress` |
 
 ---
 
-## 🔧 Compilación
+## Patron de desarrollo
+
+Todas las funciones siguen un patron consistente:
+
+- **Valor de retorno**: `BOOL` para wrappers Win32, `NTSTATUS` para wrappers Nt/Zw.
+- **Anotaciones SAL**: `_In_`, `_Out_`, `_Inout_`, `_Outptr_`, etc.
+- **Validacion defensiva**: comprobacion de parametros al inicio.
+- **Reporte de errores**: `SetLastError` + macros `FAIL_AND_EXIT_*`.
+- **Salida unica**: flujo `goto _END_OF_FUNCTION` con limpieza de recursos.
+- **Tipado de punteros a funcion**: cada prototipo tiene su `typedef PFN_*` correspondiente para carga dinamica.
+- **Exports explicitos**: cada DLL define sus exports via `.def` con ordinales.
+
+---
+
+## Compilacion
 
 **Requisitos**
 
 - Windows 10/11 x64
-- Visual Studio 2022 (con el toolset de C/C++ para escritorio)
-- Windows SDK <!-- TODO: versión -->
+- Visual Studio 2022 (toolset C/C++ para escritorio)
+- Windows SDK 10.0
 
 **Pasos**
 
 1. Clona el repositorio.
 2. Abre `MaldevAcademy.slnx` en Visual Studio.
-3. Selecciona la configuración (`Debug`/`Release`) y la plataforma (`x64`).
-4. Compila la solución.
+3. Selecciona la configuracion (`Debug`/`Release`) y la plataforma (`x64`).
+4. Compila la solucion.
 
-> Los artefactos compilados (`*.dll`, `*.exe`, `*.bin`, …) están excluidos vía
-> `.gitignore` de forma intencionada. No se versionan binarios.
-
----
-
-## 🧪 Entorno de laboratorio
-
-<!-- TODO: describe tu laboratorio para que sea reproducible y quede claro que
-     trabajas aislado. Ejemplo de puntos a cubrir:
-     - Hipervisor / VMs usadas
-     - Snapshots y red aislada (host-only)
-     - Herramientas de análisis y telemetría
--->
+> Los artefactos compilados (`*.dll`, `*.exe`, `*.bin`) estan excluidos via
+> `.gitignore`. No se versionan binarios.
 
 ---
 
-## 🛡️ Notas de detección (blue team)
+## Autor
 
-<!-- Esta sección es la que más te diferencia de un fork cualquiera del curso.
-     Por cada técnica, anota:
-     - Qué telemetría genera (eventos, API, artefactos).
-     - Cómo la cazaría un defensor (reglas, indicadores).
-     - Referencias (MITRE ATT&CK, etc.).
--->
-
----
-
-## 👤 Autor
-
-**Adrián Camacho** — en transición hacia red team operations.
+**Adrian Camacho** — en transicion hacia red team operations.
 
 - LinkedIn: https://linkedin.com/in/adrian-camacho-mora
 - GitHub: https://github.com/adr-camacho
-
----
-
-## 📄 Licencia
-
-<!-- TODO: elige licencia. Para código formativo propio suele valer MIT, pero
-     revisa antes la compatibilidad con los términos de Maldev Academy. -->
