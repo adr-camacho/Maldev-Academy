@@ -2,6 +2,17 @@
 #include <Windows.h>
 
 VOID PrintErrorWin32(
-	_In_ DWORD dwErrorCode);
+	_In_ DWORD dwErrorCode
+);
 typedef VOID(WINAPI* PFN_PRINTERRORWIN32)(
-	_In_ DWORD dwErrorCode);
+	_In_ DWORD dwErrorCode
+);
+
+BOOL DumpHexData(
+	_In_ PBYTE pBuffer,
+	_In_ DWORD dwBufferSize
+);
+typedef BOOL(WINAPI* PFN_DUMPHEXDATA)(
+	_In_ PBYTE pBuffer,
+	_In_ DWORD dwBufferSize
+);

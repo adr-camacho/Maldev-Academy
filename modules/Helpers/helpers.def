@@ -3,3 +3,4 @@ LIBRARY Helpers
 EXPORTS
 
 PrintErrorWin32		@1
+DumpHexData			@2

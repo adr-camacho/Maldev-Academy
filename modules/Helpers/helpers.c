@@ -44,3 +44,60 @@ VOID PrintErrorWin32(_In_ DWORD dwError)
 		fwprintf(stderr, L"Error %lu: sin descripcion disponible.\n", dwError);
 	}
 }
+
+//----------------------------------------------------------------------------------------------------------------------------------
+// [i] DumpHexData: Funcion auxiliar para mostrar el contenido de un buffer en formato hexadecimal y ASCII. 
+//                  Imprimir los buffers en hexadecimal hace posible inspeccionar datos binarios que pueden contener bytes 
+//                  que no pueden mostrarse directamente como texto.
+//                  Procesa el buffer proporcionado en filas de 16 bytes. Cada fila muestra primero los valores de bytes
+//                  en hexadecimal, seguidos de su representacion ASCII imprimible. Los bytes fuera de rango ASCII imprimible
+//                  se reemplazan con un punto (.).
+// 
+//                  Requiere los siguientes parametros:
+//                         - pBuffer: Un puntero al buffer cuyo contenido sera mostrado. 
+//                         - dwBufferSize: El numero de bytes contenidos en el buffer.
+// 
+//                  Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
+//----------------------------------------------------------------------------------------------------------------------------------
+#define HEX_DUMP_ROW_SIZE    16
+
+BOOL DumpHexData(_In_ PBYTE pBuffer, _In_ DWORD dwBufferSize)
+{
+    BOOL bResult = FALSE;
+
+    if (!pBuffer || dwBufferSize == 0)
+    {
+        SetLastError(ERROR_INVALID_PARAMETER);
+        goto _END_OF_FUNCTION;
+    }
+
+    for (DWORD i = 0; i < dwBufferSize; i += HEX_DUMP_ROW_SIZE)
+    {
+        for (DWORD j = 0; j < HEX_DUMP_ROW_SIZE; j++)
+        {
+            if (i + j < dwBufferSize)
+            {
+                printf("%02X ", pBuffer[i + j]);
+            }
+            else
+            {
+                printf("   ");
+            }
+        }
+
+        printf(" ");
+
+        for (DWORD j = 0; j < HEX_DUMP_ROW_SIZE && (i + j) < dwBufferSize; j++)
+        {
+            BYTE bChar = pBuffer[i + j];
+            printf("%c", (bChar >= 0x20 && bChar <= 0x7E) ? bChar : '.');
+        }
+
+        printf("\n");
+    }
+    bResult = TRUE;
+
+_END_OF_FUNCTION:
+    return bResult;
+}
+
