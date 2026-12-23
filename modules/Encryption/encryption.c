@@ -407,7 +407,7 @@ BOOL AesBCryptEncrypt(
     _In_ DWORD dwPlainSize,
     _In_ PBYTE pKey,
     _In_ PBYTE pIv,
-    _Out_ PBYTE* ppCypherText,
+    _Out_ PBYTE* pbCypherText,
     _Out_ PDWORD pdwCypherSize
 )
 {
@@ -422,7 +422,7 @@ BOOL AesBCryptEncrypt(
     BYTE pIvCopy[AES_IV_SIZE] = { 0 };
     BOOL bResult = FALSE;
 
-    if (!pPlainText || dwPlainSize == 0 || !pKey || !pIv || !ppCypherText || !pdwCypherSize)
+    if (!pPlainText || dwPlainSize == 0 || !pKey || !pIv || !pbCypherText || !pdwCypherSize)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
@@ -497,7 +497,7 @@ BOOL AesBCryptEncrypt(
     }
 
     // Texto cifrado resultante.
-    *ppCypherText = pbCipherText;
+    *pbCypherText = pbCipherText;
     // Tamaño de salida del texto cifrado.
     *pdwCypherSize = (DWORD)cbResult;
     bResult = TRUE;
@@ -520,6 +520,152 @@ BOOL AesBCryptEncrypt(
     if (pbCipherText && !bResult)
     {
         HeapFree(GetProcessHeap(), 0, pbCipherText);
+    }
+    return bResult;
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------
+// [i] AesBCryptDecrypt: La funcion AesBCryptDecrypt replica a AesBCryptEncrypt casi exactamente, con la unica diferencia
+//                       sustancial siendo que se usa BCryptDecrypt en lugar de BCryptEncrypt. Se usa el mismo patron de dos
+//                       llamadas para primero dimensionar el buffer de salida y luego realizar el descifrado real. Debido a que
+//                       BCRYPT_BLOCK_PADDING se pasa a la llamada de descifrado tambien, CNG elimina automaticamente el relleno
+//                       PKCS#7 durante la segunda llamada y reporta el verdadero numero de bytes en texto plano recuperados.
+//
+//                       Requiere los siguientes parametros:
+//                              - pCipherText: Un puntero al texto cifrado que sera descifrado.
+//                              - dwCipherSize: La longitud del buffer que sera descifrado, en bytes. Para AES-CBC, este valor
+//                                             debe ser multiplo del tamaño de bloque AES de 16 bytes.
+//                              - pKey: Un puntero a la misma clave AES-256 de 32 bytes que se uso durante el cifrado.
+//                              - pIv: Un puntero al mismo IV de 16 bytes que se proporciono a la operacion de cifrado correspondiente.
+//                              - ppPlainText: Recibe la direccion del buffer asignado en heap que contiene el texto plano recuperado.
+//                                             Este buffer debe liberarse posteriormente por el llamador usando HeapFree.
+//                              - pdwPlainSize: Recibe el numero de bytes validos de texto plano despues de que CNG elimina
+//                                              el relleno de bloques.
+//
+//                       Cada llamada a BCrypt se valida usando la macro BCRYPT_SUCCESS, que verifica si el valor devuelto
+//                       indica exito. En caso de fallo, la funcion salta a una unica etiqueta de limpieza, _END_OF_FUNCTION,
+//                       que libera cualquier handle, y asignacion de heap existente hasta ese punto. La funcion solo reporta exito
+//                       estableciendo bResult = TRUE al final de la ruta exitosa, lo que significa que cualquier salida temprana
+//                       a traves de la etiqueta de limpieza deja bResult como FALSE y los punteros de salida sin modificar.
+//----------------------------------------------------------------------------------------------------------------------------------
+BOOL AesBCryptDecrypt(
+    _In_ PBYTE pCipherText,
+    _In_ DWORD dwCipherSize,
+    _In_ PBYTE pKey,
+    _In_ PBYTE pIv,
+    _Out_ PBYTE* ppPlainText,
+    _Out_ PDWORD pdwPlainSize
+)
+{
+    NTSTATUS ntStatus = 0x00;
+    BCRYPT_ALG_HANDLE hAlgorithm = NULL;
+    BCRYPT_KEY_HANDLE hKey = NULL;
+    ULONG cbResult = 0;
+    ULONG cbKeyObject = 0;
+    PBYTE pbKeyObject = NULL;
+    PBYTE pbPlainText = NULL;
+    ULONG cbPlainText = 0;
+    BYTE pIvCopy[AES_IV_SIZE] = { 0 };
+    BOOL bResult = FALSE;
+
+    if (!pCipherText || dwCipherSize == 0 || !pKey || !pIv || !ppPlainText || !pdwPlainSize)
+    {
+        SetLastError(ERROR_INVALID_PARAMETER);
+        goto _END_OF_FUNCTION;
+    }
+
+    memcpy(pIvCopy, pIv, AES_IV_SIZE);
+
+    // Abre el proveedor para el identificador BCRYPT_AES_ALGORITHM y devuelve un handle de algoritmo (hAlgorithm).
+    // Este handle se usa luego para configurar la implementacion AES y crear la llave simetrica.
+    ntStatus = BCryptOpenAlgorithmProvider(&hAlgorithm, BCRYPT_AES_ALGORITHM, NULL, 0);
+    if (!BCRYPT_SUCCESS(ntStatus))
+    {
+        FAIL_AND_EXIT_NT("BCryptOpenAlgorithmProvider", &ntStatus);
+    }
+
+    // Recupera la propiedad BCRYPT_OBJECT_LENGTH del proveedor de algoritmo. El valor devuelto especifica
+    // cuantos bytes deben asignarse para el objeto de clave (pbKeyObject) usado internamente por el proveedor cuando
+    // BCryptGenerateSymmetricKey crea la llave.
+    ntStatus = BCryptGetProperty(hAlgorithm, BCRYPT_OBJECT_LENGTH, (PBYTE)&cbKeyObject, sizeof(DWORD), &cbResult, 0);
+    if (!BCRYPT_SUCCESS(ntStatus))
+    {
+        FAIL_AND_EXIT_NT("BCryptGetProperty", &ntStatus);
+    }
+
+    // Asignar el buffer de clave (pbKeyObject) con el tamaño obtenido previamente.
+    pbKeyObject = (PBYTE)HeapAlloc(GetProcessHeap(), 0, cbKeyObject);
+    if (!pbKeyObject)
+    {
+        goto _END_OF_FUNCTION;
+    }
+
+    // Establece la propiedad BCRYPT_CHAINING_MODE a BCRYPT_CHAIN_MODE_CBC. Esto configura el proveedor AES para usar
+    // Cypher Block Chaining (CBC) en lugar de su modo de encadenamiento predeterminado.
+    ntStatus = BCryptSetProperty(hAlgorithm, BCRYPT_CHAINING_MODE, (PBYTE)BCRYPT_CHAIN_MODE_CBC, sizeof(BCRYPT_CHAIN_MODE_CBC), 0);
+    if (!BCRYPT_SUCCESS(ntStatus))
+    {
+        FAIL_AND_EXIT_NT("BCryptSetProperty", &ntStatus);
+    }
+
+    // Importa el material de clave de 32 bytes (AES_KEY_SIZE) proporcionado al proveedor AES y crea un handle de clave simetrica (hKey).
+    // El proveedor almacena la clave expandida y otros estados internos dentro del objeto de clave previamente asignado (pbKeyObject)
+    // El handle devuelto se proporciona entonces a BCryptDecrypt.
+    ntStatus = BCryptGenerateSymmetricKey(hAlgorithm, &hKey, pbKeyObject, cbKeyObject, pKey, AES_KEY_SIZE, 0);
+    if (!BCRYPT_SUCCESS(ntStatus))
+    {
+        FAIL_AND_EXIT_NT("BCryptGenerateSymmetricKey", &ntStatus);
+    }
+
+    // Descifra el texto cifrado (pCipherText) usando el handle de clave generado (hKey) y el IV proporcionado (pIvCopy).
+    // La funcion se llama primero con el buffer de salida establecido en NULL para que CNG pueda calcular el numero de bytes requeridos
+    // para el texto plano recuperado (cbPlainText).
+    ntStatus = BCryptDecrypt(hKey, pCipherText, (ULONG)dwCipherSize, NULL, pIvCopy, AES_IV_SIZE, NULL, 0, &cbPlainText, BCRYPT_BLOCK_PADDING);
+    if (!BCRYPT_SUCCESS(ntStatus))
+    {
+        FAIL_AND_EXIT_NT("BCryptDecrypt", &ntStatus);
+    }
+
+    // Asignar un buffer con el numero de bytes requeridos para el texto plano (pbPlainText).
+    pbPlainText = (PBYTE)HeapAlloc(GetProcessHeap(), 0, cbPlainText);
+    if (!pbPlainText)
+    {
+        goto _END_OF_FUNCTION;
+    }
+
+    // BCryptDecrypt se llama nuevamente para realizar el descifrado y escribir el texto plano resultante en el buffer (pbPlainText).
+    // Este patron de dos llamadas evita que el llamador tenga que predecir el tamaño de salida (pdwPlainSize), que puede ser menor que
+    // el texto cifrado cuando se elimina el relleno de bloques.
+    ntStatus = BCryptDecrypt(hKey, pCipherText, (ULONG)dwCipherSize, NULL, pIvCopy, AES_IV_SIZE, pbPlainText, cbPlainText, &cbResult, BCRYPT_BLOCK_PADDING);
+    if (!BCRYPT_SUCCESS(ntStatus))
+    {
+        FAIL_AND_EXIT_NT("BCryptDecrypt", &ntStatus);
+    }
+
+    // Texto plano recuperado.
+    *ppPlainText = pbPlainText;
+    // Tamaño de salida del texto plano.
+    *pdwPlainSize = (DWORD)cbResult;
+    bResult = TRUE;
+
+_END_OF_FUNCTION:
+    if (hKey)
+    {
+        // Destruye el handle de clave simetrica despues de que el descifrado se completa.
+        BCryptDestroyKey(hKey);
+    }
+    if (hAlgorithm)
+    {
+        // Cierra el handle del proveedor de algoritmo AES cuando ya no se necesita.
+        BCryptCloseAlgorithmProvider(hAlgorithm, 0);
+    }
+    if (pbKeyObject)
+    {
+        HeapFree(GetProcessHeap(), 0, pbKeyObject);
+    }
+    if (pbPlainText && !bResult)
+    {
+        HeapFree(GetProcessHeap(), 0, pbPlainText);
     }
     return bResult;
 }
