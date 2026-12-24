@@ -105,6 +105,9 @@ typedef BOOL(*PFN_RC4VIASYSTEMFUNCTION032)(
     _In_ DWORD dwPayloadSize
 );
 
+#define AES_KEY_SIZE 32
+#define AES_IV_SIZE 16
+
 BOOL AesBCryptEncrypt(
     _In_ PBYTE pPlainText,
     _In_ DWORD dwPlainSize,
@@ -113,11 +116,28 @@ BOOL AesBCryptEncrypt(
     _Out_ PBYTE* ppCypherText,
     _Out_ PDWORD pdwCypherSize
 );
-typedef BOOL(*PFN_AESCRYPTENCRYPT)(
+typedef BOOL(*PFN_AESBCRYPTENCRYPT)(
     _In_ PBYTE pPlainText,
     _In_ DWORD dwPlainSize,
     _In_ PBYTE pKey,
     _In_ PBYTE pIv,
     _Out_ PBYTE* ppCypherText,
     _Out_ PDWORD pdwCypherSize
+);
+
+BOOL AesBCryptDecrypt(
+    _In_ PBYTE pCipherText,
+    _In_ DWORD dwCipherSize,
+    _In_ PBYTE pKey,
+    _In_ PBYTE pIv,
+    _Out_ PBYTE* ppPlainText,
+    _Out_ PDWORD pdwPlainSize
+);
+typedef BOOL (*PFN_AESBCRYPTDECRYPT)(
+    _In_ PBYTE pCipherText,
+    _In_ DWORD dwCipherSize,
+    _In_ PBYTE pKey,
+    _In_ PBYTE pIv,
+    _Out_ PBYTE* ppPlainText,
+    _Out_ PDWORD pdwPlainSize
 );

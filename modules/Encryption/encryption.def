@@ -10,3 +10,4 @@ Rc4Init							@5
 Rc4Cipher						@6
 Rc4ViaSystemFunction032			@7
 AesBCryptEncrypt				@8
+AesBCryptDecrypt				@9

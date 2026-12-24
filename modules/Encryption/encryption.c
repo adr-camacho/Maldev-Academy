@@ -5,16 +5,15 @@
 
 //__________________________________________________________________________________________________________________________________
 //----------------------------------------------------------------------------------------------------------------------------------
-// [+] Encryption - Cifrado de Payload:
-//                      - Modulo de cifrado que implementa variantes progresivas de XOR, RC4, AES
-//                      - Cada funcion opera in-place o sobre un buffer de salida, 
-//                        siguiendo el patron BOOL + SetLastError + single-exit.
+// [+] Encryption - Modulo de cifrado que implementa variantes progresivas de XOR, RC4 y AES-256-CBC.
+//                  Cada funcion opera in-place o sobre un buffer de salida,
+//                  siguiendo el patron BOOL + SetLastError + single-exit.
 //----------------------------------------------------------------------------------------------------------------------------------
 //__________________________________________________________________________________________________________________________________
 
 //__________________________________________________________________________________________________________________________________
 //----------------------------------------------------------------------------------------------------------------------------------
-// [+] Cifrado de Payload - XOR: Variantes progresivas de XOR para cifrado de payload en memoria
+// [+] Cifrado XOR: Variantes progresivas de XOR para cifrado/descifrado in-place
 //----------------------------------------------------------------------------------------------------------------------------------
 //----------------------------------------------------------------------------------------------------------------------------------
 
@@ -164,6 +163,12 @@ _END_OF_FUNCTION:
     return bResult;
 }
 
+//__________________________________________________________________________________________________________________________________
+//----------------------------------------------------------------------------------------------------------------------------------
+// [+] Cifrado RC4: Implementaciones de cifrado RC4 (manual y via SystemFunction032)
+//----------------------------------------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------
+
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] Rc4Init: Inicializa el estado de RC4 usando la clave proporcionada.
 //              El estado interno utilizado por la implementacion de RC4 se almacena en el struct Rc4Context.
@@ -213,7 +218,6 @@ BOOL Rc4Init(
 _END_OF_FUNCTION:
     return bResult;
 }
-
 
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] RC4Cipher: Genera el keystream y lo aplica al buffer de entrada.
@@ -274,7 +278,7 @@ _END_OF_FUNCTION:
 
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] Rc4ViaSystemFunction032: Prepara los buffers de claves y datos, resuelve la direccion de SystemFunction032 desde Advapi32,
-//                              y luego la invoca para transformar el buffer de payload proporcionado in situ.
+//                              y luego la invoca para transformar el buffer proporcionado in situ.
 // 
 //                              Requiere los siguientes parametros:
 //                                      - pRc4Key: La direccion base de la clave especificada por el usuario.
@@ -365,8 +369,8 @@ _END_OF_FUNCTION:
 
 //__________________________________________________________________________________________________________________________________
 //----------------------------------------------------------------------------------------------------------------------------------
-// [+] Cifrado de Payload - AES: Cifrado de payloads usando AES-256-CBC mediante la API de criptografia de Windows (BCrypt)
-//                               y la biblioteca Tiny-AES-C.
+// [+] Cifrado AES: Operaciones de cifrado/descifrado usando AES-256-CBC mediante la API de criptografia de Windows (BCrypt)
+//                  y la biblioteca Tiny-AES-C.
 //----------------------------------------------------------------------------------------------------------------------------------
 //----------------------------------------------------------------------------------------------------------------------------------
 
@@ -399,9 +403,6 @@ _END_OF_FUNCTION:
 //                       estableciendo bResult = TRUE al final de la ruta exitosa, lo que significa que cualquier salida temprana
 //                       a traves de la etiqueta de limpieza deja bResult como FALSE y los punteros de salida sin modificar.
 //----------------------------------------------------------------------------------------------------------------------------------
-#define AES_KEY_SIZE 32
-#define AES_IV_SIZE 16
-
 BOOL AesBCryptEncrypt(
     _In_ PBYTE pPlainText,
     _In_ DWORD dwPlainSize,
