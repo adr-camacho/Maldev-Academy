@@ -1,7 +1,7 @@
 #include <Windows.h>
-#include "CommonMacros.h"
 #include "encryption.h"
 #include "helpers.h"
+#include "CommonMacros.h"
 
 //__________________________________________________________________________________________________________________________________
 //----------------------------------------------------------------------------------------------------------------------------------
@@ -27,22 +27,22 @@
 //                  Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
 //----------------------------------------------------------------------------------------------------------------------------------
 BOOL XorByOneKey(
-    _Inout_ PBYTE pShellcode,
-    _In_ SIZE_T szShellcode,
+    _Inout_ PBYTE pBuffer,
+    _In_ SIZE_T szBuffer,
     _In_ const BYTE bKey
 )
 {
     BOOL bResult = FALSE;
 
-    if (!pShellcode || szShellcode == 0)
+    if (!pBuffer || szBuffer == 0)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
     }
 
-    for (SIZE_T i = 0; i < szShellcode; i++)
+    for (SIZE_T i = 0; i < szBuffer; i++)
     {
-        pShellcode[i] ^= bKey;
+        pBuffer[i] ^= bKey;
     }
 
     bResult = TRUE;
@@ -61,22 +61,22 @@ _END_OF_FUNCTION:
 //                    Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
 //----------------------------------------------------------------------------------------------------------------------------------
 BOOL XorByIndexKey(
-    _Inout_ PBYTE pShellcode,
-    _In_ SIZE_T szShellcode,
+    _Inout_ PBYTE pBuffer,
+    _In_ SIZE_T szBuffer,
     _In_ const BYTE bKey
 )
 {
     BOOL bResult = FALSE;
 
-    if (!pShellcode || szShellcode == 0)
+    if (!pBuffer || szBuffer == 0)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
     }
 
-    for (SIZE_T i = 0; i < szShellcode; i++)
+    for (SIZE_T i = 0; i < szBuffer; i++)
     {
-        pShellcode[i] ^= (BYTE)(bKey + (BYTE)i);
+        pBuffer[i] ^= (BYTE)(bKey + (BYTE)i);
     }
 
     bResult = TRUE;
@@ -96,23 +96,23 @@ _END_OF_FUNCTION:
 //                    Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
 //----------------------------------------------------------------------------------------------------------------------------------
 BOOL XorByInputKey(
-    _Inout_ PBYTE pShellcode,
-    _In_ SIZE_T szShellcode,
+    _Inout_ PBYTE pBuffer,
+    _In_ SIZE_T szBuffer,
     _In_ const BYTE* pbKey,
     _In_ SIZE_T szKeySize
 )
 {
     BOOL bResult = FALSE;
 
-    if (!pShellcode || !pbKey || szShellcode == 0 || szKeySize == 0)
+    if (!pBuffer || !pbKey || szBuffer == 0 || szKeySize == 0)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
     }
 
-    for (SIZE_T i = 0; i < szShellcode; i++)
+    for (SIZE_T i = 0; i < szBuffer; i++)
     {
-        pShellcode[i] ^= pbKey[i % szKeySize];
+        pBuffer[i] ^= pbKey[i % szKeySize];
     }
 
     bResult = TRUE;
@@ -133,28 +133,28 @@ _END_OF_FUNCTION:
 //                           Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
 //----------------------------------------------------------------------------------------------------------------------------------
 BOOL XorRollingByInputKey(
-    _Inout_ PBYTE pShellcode,
-    _In_ SIZE_T szShellcode,
+    _Inout_ PBYTE pBuffer,
+    _In_ SIZE_T szBuffer,
     _In_ const BYTE* pbKey,
     _In_ SIZE_T szKeySize
 )
 {
     BOOL bResult = FALSE;
 
-    if (!pShellcode || !pbKey || szShellcode == 0 || szKeySize == 0)
+    if (!pBuffer || !pbKey || szBuffer == 0 || szKeySize == 0)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
     }
 
-    for (SIZE_T i = 0, j = 0; i < szShellcode; i++, j++)
+    for (SIZE_T i = 0, j = 0; i < szBuffer; i++, j++)
     {
         if (j >= szKeySize)
         {
             j = 0;
         }
 
-        pShellcode[i] ^= pbKey[j] ^ (BYTE)(i * 0x9B) ^ (BYTE)(i >> 3);
+        pBuffer[i] ^= pbKey[j] ^ (BYTE)(i * 0x9B) ^ (BYTE)(i >> 3);
     }
 
     bResult = TRUE;
@@ -290,9 +290,9 @@ _END_OF_FUNCTION:
 //----------------------------------------------------------------------------------------------------------------------------------
 BOOL Rc4ViaSystemFunction032(
     _In_ PBYTE pRc4Key,
-    _In_ PBYTE pPayloadData,
+    _In_ PBYTE pBufferData,
     _In_ DWORD dwRc4KeySize,
-    _In_ DWORD dwPayloadSize
+    _In_ DWORD dwBufferSize
 )
 {
     NTSTATUS STATUS = 0;
@@ -305,7 +305,7 @@ BOOL Rc4ViaSystemFunction032(
     DWORD dwError = ERROR_SUCCESS;
     BOOL bResult = FALSE;
 
-    if (!pRc4Key || !pPayloadData || dwRc4KeySize == 0 || dwPayloadSize == 0)
+    if (!pRc4Key || !pBufferData || dwRc4KeySize == 0 || dwBufferSize == 0)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
@@ -315,9 +315,9 @@ BOOL Rc4ViaSystemFunction032(
     keyStruct.dwLength = dwRc4KeySize;
     keyStruct.dwMaximumLength = dwRc4KeySize;
 
-    dataStruct.pBuffer = pPayloadData;
-    dataStruct.dwLength = dwPayloadSize;
-    dataStruct.dwMaximumLength = dwPayloadSize;
+    dataStruct.pBuffer = pBufferData;
+    dataStruct.dwLength = dwBufferSize;
+    dataStruct.dwMaximumLength = dwBufferSize;
 
     hHelpers = LoadLibraryA("Helpers");
     if (!hHelpers)
