@@ -53,11 +53,14 @@ int main()
 //					  para cifrado en memoria.
 //----------------------------------------------------------------------------------------------------------------------------------
 //----------------------------------------------------------------------------------------------------------------------------------
-
+	PFN_XORBYONEKEY xorByOneKey = NULL;
+	PFN_XORBYINDEXKEY xorByIndexKey = NULL;
+	PFN_XORBYINPUTKEY xorByInputKey = NULL;
+	PFN_XORROLLINGBYINPUTKEY xorRollingByInputKey = NULL;
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] XorByOneKey: Testeo de la funcion XorByOneKey.
 //----------------------------------------------------------------------------------------------------------------------------------
-	PFN_XORBYONEKEY xorByOneKey = GetProcAddress(hEncryption, "XorByOneKey");
+	xorByOneKey = GetProcAddress(hEncryption, "XorByOneKey");
 	if (!xorByOneKey) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
@@ -71,7 +74,7 @@ int main()
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] XorByIndexKey: Testeo de la funcion XorByIndexKey.
 //----------------------------------------------------------------------------------------------------------------------------------
-	PFN_XORBYINDEXKEY xorByIndexKey = GetProcAddress(hEncryption, "XorByIndexKey");
+	xorByIndexKey = GetProcAddress(hEncryption, "XorByIndexKey");
 	if (!xorByIndexKey) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
@@ -82,7 +85,7 @@ int main()
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] XorByInputKey: Testeo de la funcion XorByInputKey.
 //----------------------------------------------------------------------------------------------------------------------------------
-	PFN_XORBYINPUTKEY xorByInputKey = GetProcAddress(hEncryption, "XorByInputKey");
+	xorByInputKey = GetProcAddress(hEncryption, "XorByInputKey");
 	if (!xorByInputKey) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
@@ -93,7 +96,7 @@ int main()
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] XorRollingByInputKey: Testeo de la funcion XorRollingByInputKey.
 //----------------------------------------------------------------------------------------------------------------------------------
-	PFN_XORROLLINGBYINPUTKEY xorRollingByInputKey = GetProcAddress(hEncryption, "XorRollingByInputKey");
+	xorRollingByInputKey = GetProcAddress(hEncryption, "XorRollingByInputKey");
 	if (!xorRollingByInputKey) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
@@ -105,11 +108,13 @@ int main()
 // [+] Cifrado RC4: Testeo de las implementaciones de cifrado RC4 (manual y via SystemFunction032)
 //----------------------------------------------------------------------------------------------------------------------------------
 //----------------------------------------------------------------------------------------------------------------------------------
-
+	PFN_RC4INIT rc4Init = NULL;
+	PFN_RC4CIPHER rc4Cipher = NULL;
+	PFN_RC4VIASYSTEMFUNCTION032 rc4ViaSystemFunction032 = NULL;
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] Rc4Init: Testeo de la funcion Rc4Init.
 //----------------------------------------------------------------------------------------------------------------------------------
-	PFN_RC4INIT rc4Init = GetProcAddress(hEncryption, "Rc4Init");
+	rc4Init = GetProcAddress(hEncryption, "Rc4Init");
 	if (!rc4Init) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
@@ -119,7 +124,7 @@ int main()
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] Rc4Cipher: Testeo de la funcion Rc4Cipher.
 //----------------------------------------------------------------------------------------------------------------------------------
-	PFN_RC4CIPHER rc4Cipher = GetProcAddress(hEncryption, "Rc4Cipher");
+	rc4Cipher = GetProcAddress(hEncryption, "Rc4Cipher");
 	if (!rc4Cipher) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
@@ -128,7 +133,7 @@ int main()
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] Rc4ViaSystemFunction032: Testeo de la funcion Rc4ViaSystemFunction032.
 //----------------------------------------------------------------------------------------------------------------------------------
-	PFN_RC4VIASYSTEMFUNCTION032 rc4ViaSystemFunction032 = GetProcAddress(hEncryption, "Rc4ViaSystemFunction032");
+	rc4ViaSystemFunction032 = GetProcAddress(hEncryption, "Rc4ViaSystemFunction032");
 	if (!rc4ViaSystemFunction032) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
@@ -140,6 +145,9 @@ int main()
 //					  mediante la API de criptografia de Windows (BCrypt) y la biblioteca Tiny-AES-C.
 //----------------------------------------------------------------------------------------------------------------------------------
 //----------------------------------------------------------------------------------------------------------------------------------
+	PFN_AESBCRYPTENCRYPT aesBcryptEncrypt = NULL;
+	PFN_AESBCRYPTDECRYPT aesBcryptDecrypt = NULL;
+
 	BYTE pKey[AES_KEY_SIZE] = {
 			0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,
 			0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F,
@@ -155,8 +163,6 @@ int main()
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] AesBCryptEncrypt - AesBCryptDecrypt: Testeo de las funciones AesBCryptEncrypt/AesBCryptDecrypt.
 //----------------------------------------------------------------------------------------------------------------------------------
-	PFN_AESBCRYPTENCRYPT aesBcryptEncrypt = NULL;
-	PFN_AESBCRYPTDECRYPT aesBcryptDecrypt = NULL;
 	PBYTE pCipherText = NULL;
 	DWORD dwCipherSize = 0x00;
 	PBYTE pRecovered = NULL;

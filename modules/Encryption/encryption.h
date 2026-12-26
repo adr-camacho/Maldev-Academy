@@ -107,6 +107,7 @@ typedef BOOL(*PFN_RC4VIASYSTEMFUNCTION032)(
 
 #define AES_KEY_SIZE 32
 #define AES_IV_SIZE 16
+#define AES_BLOCK_SIZE 16
 
 BOOL AesBCryptEncrypt(
     _In_ PBYTE pPlainText,

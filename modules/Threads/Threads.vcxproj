@@ -24,6 +24,7 @@
     <ProjectGuid>{bcbe8915-c162-4263-933c-20c463b528d1}</ProjectGuid>
     <RootNamespace>Threads</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>Threads</ProjectName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">

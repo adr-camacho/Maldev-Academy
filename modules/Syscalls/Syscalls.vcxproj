@@ -159,7 +159,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="dllmain.cpp" />
+    <ClCompile Include="dllmain.c" />
     <ClCompile Include="syscalls.c" />
   </ItemGroup>
   <ItemGroup>

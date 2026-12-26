@@ -1,4 +1,5 @@
 #pragma once
+#include <Windows.h>
 
 BOOL EnableProcessPrivilege(
 	_In_ HANDLE hProcess,

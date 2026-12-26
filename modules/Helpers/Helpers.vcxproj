@@ -80,7 +80,8 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>$(SolutionDir)common; $(SolutionDir)modules\Helpers</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)common; $(SolutionDir)modules\Helpers; $(SolutionDir)modules\Encryption;$(SolutionDir)modules\Obfuscation</AdditionalIncludeDirectories>
+      <AdditionalModuleDependencies>Shlwapi.lib</AdditionalModuleDependencies>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -103,7 +104,8 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>$(SolutionDir)common; $(SolutionDir)modules\Helpers</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)common; $(SolutionDir)modules\Helpers; $(SolutionDir)modules\Encryption;$(SolutionDir)modules\Obfuscation</AdditionalIncludeDirectories>
+      <AdditionalModuleDependencies>Shlwapi.lib</AdditionalModuleDependencies>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -124,7 +126,8 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>$(SolutionDir)common; $(SolutionDir)modules\Helpers</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)common; $(SolutionDir)modules\Helpers; $(SolutionDir)modules\Encryption;$(SolutionDir)modules\Obfuscation</AdditionalIncludeDirectories>
+      <AdditionalModuleDependencies>Shlwapi.lib</AdditionalModuleDependencies>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -147,7 +150,8 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>$(SolutionDir)common; $(SolutionDir)modules\Helpers</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)common; $(SolutionDir)modules\Helpers; $(SolutionDir)modules\Encryption;$(SolutionDir)modules\Obfuscation</AdditionalIncludeDirectories>
+      <AdditionalModuleDependencies>Shlwapi.lib</AdditionalModuleDependencies>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>

@@ -319,7 +319,7 @@ BOOL Rc4ViaSystemFunction032(
     dataStruct.dwLength = dwBufferSize;
     dataStruct.dwMaximumLength = dwBufferSize;
 
-    hHelpers = LoadLibraryA("Helpers");
+    hHelpers = LoadLibraryA("Helpers.dll");
     if (!hHelpers)
     {
         FAIL_AND_EXIT_WIN32("Helpers", &dwError);

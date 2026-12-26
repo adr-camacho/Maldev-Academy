@@ -1,5 +1,9 @@
 #include <Windows.h>
 #include <stdio.h>
+#include <Shlwapi.h>
+#include "encryption.h"
+#include "obfuscation.h"
+#include "CommonMacros.h"
 
 //__________________________________________________________________________________________________________________________________
 //----------------------------------------------------------------------------------------------------------------------------------
@@ -101,3 +105,147 @@ _END_OF_FUNCTION:
     return bResult;
 }
 
+//----------------------------------------------------------------------------------------------------------------------------------
+// [i] PadBufferPkcs7: Aplica relleno PKCS#7 a un buffer de entrada utilizando un tamaño de bloque especificado por el llamante. 
+//                     Calcula el numero de bytes necesarios para alcanzar el siguiente limite del tamaño de bloque indicado, 
+//                     asigna un nuevo buffer del tamaño resultante y copia el texto plano original en el. 
+//                     Los bytes restantes se rellenan con la longitud del relleno calculada. 
+//                     El buffer de entrada original no se modifica. 
+//                     Cuando la funcion tiene exito, la propiedad del buffer recien asignado se transfiere al llamante, 
+//                     que debe liberarlo posteriormente usando HeapFree.
+//
+//                     Requiere los siguientes parametros:
+//                            - pInputBuffer: Un puntero al buffer de texto plano original que sera rellenado.
+//                            - dwInputSize: El tamaño del buffer de texto plano original, en bytes.
+//                            - dwBlockSize: El tamaño de bloque para el calculo del relleno (ej. AES_BLOCK_SIZE, IPV4_BYTES_COUNT, 
+//                                           IPV6_HEX_BYTES_COUNT).
+//                            - ppPaddedBuffer: Un puntero a una variable que recibe la direccion del buffer con
+//                                              relleno recien asignado.
+//                            - pdwPaddedSize: Un puntero a una variable que recibe el tamaño total del buffer
+//                                             con relleno, en bytes.
+//
+//                     Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
+//----------------------------------------------------------------------------------------------------------------------------------
+BOOL PadBufferPkcs7(
+    _In_ PBYTE pInputBuffer,
+    _In_ DWORD dwInputSize,
+    _In_ DWORD dwBlockSize,
+    _Out_ PBYTE* ppPaddedBuffer,
+    _Out_ PDWORD pdwPaddedSize
+)
+{
+    PBYTE pbPaddedBuffer = NULL;
+    DWORD cbPaddedBuffer = 0x00;
+    DWORD dwPadLength = 0x00;
+    DWORD dwLastError;
+    BOOL bResult = FALSE;
+
+    if (!pInputBuffer || dwInputSize == 0 || dwBlockSize == 0 || !ppPaddedBuffer || !pdwPaddedSize)
+    {
+        SetLastError(ERROR_INVALID_PARAMETER);
+        goto _END_OF_FUNCTION;
+    }
+
+    // La longitud de relleno se calcula restando el residuo de dwInputSize % dwBlockSize del tamaño de bloque indicado.
+    // Cuando el tamaño de entrada ya es multiplo del tamaño de bloque, el residuo es 0 y dwPadLength iguala a dwBlockSize,
+    // causando que se agregue un bloque de relleno completo segun lo requerido por PKCS#7.
+    dwPadLength = dwBlockSize - (dwInputSize % dwBlockSize);
+    cbPaddedBuffer = dwInputSize + dwPadLength;
+
+    pbPaddedBuffer = (PBYTE)HeapAlloc(GetProcessHeap(), 0, cbPaddedBuffer);
+    if (!pbPaddedBuffer)
+    {
+        dwLastError = GetLastError();
+        FAIL_AND_EXIT_WIN32("HeapAlloc", &dwLastError);
+    }
+
+    // Despues de que el buffer se asigna, memcpy copia el texto plano original, mientras que memset llena la region
+    // final con el valor de relleno.
+    memcpy(pbPaddedBuffer, pInputBuffer, dwInputSize);
+    memset(pbPaddedBuffer + dwInputSize, (BYTE)dwPadLength, dwPadLength);
+
+    // Parametros de salida.
+    *ppPaddedBuffer = pbPaddedBuffer;
+    *pdwPaddedSize = cbPaddedBuffer;
+    bResult = TRUE;
+
+_END_OF_FUNCTION:
+    if (pbPaddedBuffer && !bResult)
+    {
+        HeapFree(GetProcessHeap(), 0, pbPaddedBuffer);
+    }
+
+    return bResult;
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------
+// // [i] GenerateIpFormat: Formatea un bloque de bytes como una cadena de direccion IP en formato IPv4 o IPv6.
+//                          El formato se selecciona mediante el parametro dwIpFormat, que indica el numero de bytes
+//                          que componen cada direccion: IPV4_BYTES_COUNT (4) para IPv4 o IPV6_HEX_BYTES_COUNT (16)
+//                          para IPv6. La funcion asigna internamente un buffer del tamaño adecuado mediante HeapAlloc
+//                          y escribe en el la cadena formateada. La propiedad del buffer se transfiere al llamante,
+//                          que debe liberarlo posteriormente usando HeapFree.
+//
+//                          Requiere los siguientes parametros:
+//                                 - pBytes: Un puntero al bloque de bytes que sera formateado como direccion IP.
+//                                 - dwIpFormat: El formato de salida deseado (IPV4_BYTES_COUNT o IPV6_HEX_BYTES_COUNT).
+//                                 - pszIp: Un puntero a una variable CHAR* que recibe la direccion de la cadena
+//                                          formateada recien asignada.
+//
+//                       Devuelve TRUE si se formatea correctamente; FALSE si los parametros son invalidos.
+//----------------------------------------------------------------------------------------------------------------------------------
+BOOL GenerateIpFormat(
+    _In_ PBYTE pBytes,
+    _In_ DWORD dwIpFormat,
+    _Out_ CHAR** pszIp
+)
+{
+    DWORD dwError;
+    BOOL bResult = FALSE;
+
+    if (!pBytes || (dwIpFormat != IPV4_BYTES_COUNT && dwIpFormat != IPV6_HEX_BYTES_COUNT) || !pszIp)
+    {
+        SetLastError(ERROR_INVALID_PARAMETER);
+        goto _END_OF_FUNCTION;
+    }
+
+    if (dwIpFormat == IPV4_BYTES_COUNT)
+    {
+        *pszIp = (CHAR*)HeapAlloc(GetProcessHeap(), 0, IPV4_STRING_SIZE);
+        if (!*pszIp)
+        {
+            dwError = GetLastError();
+            FAIL_AND_EXIT_WIN32("HeapAlloc", &dwError);
+        }
+
+        wnsprintfA(*pszIp, IPV4_STRING_SIZE, "%d.%d.%d.%d", pBytes[0], pBytes[1], pBytes[2], pBytes[3]);
+
+        bResult = TRUE;
+    } 
+
+    if (dwIpFormat == IPV6_HEX_BYTES_COUNT)
+    {
+        *pszIp = (CHAR*)HeapAlloc(GetProcessHeap(), 0, IPV6_STRING_SIZE);
+        if (!*pszIp)
+        {
+            dwError = GetLastError();
+            FAIL_AND_EXIT_WIN32("HeapAlloc", &dwError);
+        }
+
+        wnsprintfA(*pszIp, IPV6_STRING_SIZE,
+            "%02X%02X:%02X%02X:%02X%02X:%02X%02X:%02X%02X:%02X%02X:%02X%02X:%02X%02X",
+            pBytes[0], pBytes[1], pBytes[2], pBytes[3],
+            pBytes[4], pBytes[5], pBytes[6], pBytes[7],
+            pBytes[8], pBytes[9], pBytes[10], pBytes[11],
+            pBytes[12], pBytes[13], pBytes[14], pBytes[15]);
+
+        bResult = TRUE;
+    }
+
+_END_OF_FUNCTION:
+    if (*pszIp && !bResult)
+    {
+        HeapFree(GetProcessHeap(), 0, *pszIp);
+    }
+    return bResult;
+}

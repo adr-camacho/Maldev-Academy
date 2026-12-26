@@ -22,7 +22,7 @@
     <VCProjectVersion>18.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
     <ProjectGuid>{8aae3064-0a5c-43b9-a178-19fd9da156f4}</ProjectGuid>
-    <RootNamespace>TestThread</RootNamespace>
+    <RootNamespace>TestThreads</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
     <ProjectName>TestThreads</ProjectName>
   </PropertyGroup>
