@@ -1,4 +1,4 @@
-# Thread
+# Threads
 
 > **Operaciones sobre hilos de ejecucion.**
 > Parte de la solucion [Maldev Academy](../README.md).
@@ -12,9 +12,9 @@ de ejecucion en procesos locales y remotos.
 
 | Archivo | Rol |
 |---------|-----|
-| `thread.c` | Implementacion de las funciones de hilos (en desarrollo) |
-| `thread.h` | Prototipos y typedefs |
-| `thread.def` | Exports de la DLL |
+| `threads.c` | Implementacion de las funciones de hilos (en desarrollo) |
+| `threads.h` | Prototipos y typedefs |
+| `threads.def` | Exports de la DLL |
 | `dllmain.c` | Punto de entrada de la DLL |
 
 ## Estado

@@ -46,22 +46,22 @@ y un ejecutable de orquestacion.
 
 | Modulo | Area funcional | Funciones exportadas |
 |--------|----------------|----------------------|
-| `Helpers` | Utilidades de diagnostico y depuracion | `PrintErrorWin32` |
-| `Encryption` | Cifrado de payloads (XOR, RC4, AES) | `XorByOneKey`, `XorByIndexKey`, `XorByInputKey`, `XorRollingByInputKey`, `Rc4Init`, `Rc4Cipher`, `Rc4ViaSystemFunction032`, `AesBCryptEncrypt` |
+| `Helpers` | Utilidades de diagnostico y depuracion | `PrintErrorWin32`, `DumpHexData`, `PadBufferPkcs7`, `GenerateIpFormat` |
+| `Encryption` | Cifrado de payloads (XOR, RC4, AES) | `XorByOneKey`, `XorByIndexKey`, `XorByInputKey`, `XorRollingByInputKey`, `Rc4Init`, `Rc4Cipher`, `Rc4ViaSystemFunction032`, `AesBCryptEncrypt`, `AesBCryptDecrypt`, `AesTinyEncrypt`, `AesTinyDecrypt` |
 | `Obfuscation` | Ofuscacion de payloads (IPv4/IPv6, MAC, UUID) | En desarrollo |
 | `Memory` | Consulta de regiones de memoria virtual | `GetMemoryRegionInfo`, `GetMemoryInfoTargetProcess` |
 | `Payloads` | Extraccion de payloads embebidos como recursos | `GetPayloadFromResource`, `ExtractPayloadCopyFromResource` |
 | `Tokens` | Manipulacion de tokens de acceso y privilegios | `EnableProcessPrivilege` |
 | `Process` | Enumeracion y manipulacion de procesos | En desarrollo |
 | `APIHocking` | Hooking de APIs | En desarrollo |
-| `Thread` | Operaciones sobre hilos | En desarrollo |
+| `Threads` | Operaciones sobre hilos | En desarrollo |
 | `Syscalls` | Invocacion directa de syscalls | En desarrollo |
 
 ### Tests (`tests/`)
 
 Un proyecto de consola por modulo para testear las funciones exportadas de forma
 aislada: `TestEncryption`, `TestObfuscation`, `TestMemory`, `TestPayloads`,
-`TestTokens`, `TestProcess`, `TestHelpers`, `TestAPIHocking`, `TestThread`,
+`TestTokens`, `TestProcess`, `TestHelpers`, `TestAPIHocking`, `TestThreads`,
 `TestSyscalls`.
 
 ### Comun (`common/`)
