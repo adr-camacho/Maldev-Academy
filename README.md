@@ -59,10 +59,22 @@ y un ejecutable de orquestacion.
 
 ### Tests (`tests/`)
 
-Un proyecto de consola por modulo para testear las funciones exportadas de forma
-aislada: `TestEncryption`, `TestObfuscation`, `TestMemory`, `TestPayloads`,
-`TestTokens`, `TestProcess`, `TestHelpers`, `TestAPIHocking`, `TestThreads`,
-`TestSyscalls`.
+Una DLL por modulo para testear las funciones exportadas de forma aislada.
+Cada test exporta una funcion `RunTests` que el orquestador (`TestRunner`)
+carga dinamicamente via `LoadLibrary` + `GetProcAddress`.
+
+| Test | Modulo | Estado |
+|------|--------|--------|
+| `TestEncryption` | Encryption | Funcional |
+| `TestHelpers` | Helpers | Funcional |
+| `TestPayloads` | Payloads | Funcional |
+| `TestTokens` | Tokens | Funcional |
+| `TestMemory` | Memory | Placeholder |
+| `TestObfuscation` | Obfuscation | Placeholder |
+| `TestProcess` | Process | Placeholder |
+| `TestAPIHocking` | APIHocking | Placeholder |
+| `TestThreads` | Threads | Placeholder |
+| `TestSyscalls` | Syscalls | Placeholder |
 
 ### Comun (`common/`)
 
@@ -74,7 +86,7 @@ aislada: `TestEncryption`, `TestObfuscation`, `TestMemory`, `TestPayloads`,
 
 | Proyecto | Descripcion |
 |----------|-------------|
-| `ConsoleApplication` | Ejecutable principal que carga las DLLs en tiempo de ejecucion via `LoadLibrary` + `GetProcAddress` |
+| `TestRunner` | Ejecutable principal que carga las DLLs de test en tiempo de ejecucion via `LoadLibrary` + `GetProcAddress` y ejecuta sus funciones `RunTests` |
 
 ---
 
