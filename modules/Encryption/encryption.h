@@ -142,3 +142,37 @@ typedef BOOL (*PFN_AESBCRYPTDECRYPT)(
     _Out_ PBYTE* ppPlainText,
     _Out_ PDWORD pdwPlainSize
 );
+
+BOOL AesTinyEncrypt(
+    _In_ PBYTE pPlainText,
+    _In_ DWORD dwPlainSize,
+    _In_ PBYTE pKey,
+    _In_ PBYTE pIv,
+    _Out_ PBYTE* ppCipherText,
+    _Out_ PDWORD pdwCipherSize
+);
+typedef BOOL(*PFN_AESTINYENCRYPT)(
+    _In_ PBYTE pPlainText,
+    _In_ DWORD dwPlainSize,
+    _In_ PBYTE pKey,
+    _In_ PBYTE pIv,
+    _Out_ PBYTE* ppCipherText,
+    _Out_ PDWORD pdwCipherSize
+);
+
+BOOL AesTinyDecrypt(
+    _In_ PBYTE pCipherText,
+    _In_ DWORD dwCipherSize,
+    _In_ PBYTE pKey,
+    _In_ PBYTE pIv,
+    _Out_ PBYTE* ppPlainText,
+    _Out_ PDWORD pdwPlainSize
+);
+typedef BOOL(*PFN_AESTINYDECRYPT)(
+    _In_ PBYTE pCipherText,
+    _In_ DWORD dwCipherSize,
+    _In_ PBYTE pKey,
+    _In_ PBYTE pIv,
+    _Out_ PBYTE* ppPlainText,
+    _Out_ PDWORD pdwPlainSize
+);

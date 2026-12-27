@@ -179,7 +179,7 @@ _END_OF_FUNCTION:
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------
-// // [i] GenerateIpFormat: Formatea un bloque de bytes como una cadena de direccion IP en formato IPv4 o IPv6.
+// [i] GenerateIpFormat: Formatea un bloque de bytes como una cadena de direccion IP en formato IPv4 o IPv6.
 //                          El formato se selecciona mediante el parametro dwIpFormat, que indica el numero de bytes
 //                          que componen cada direccion: IPV4_BYTES_COUNT (4) para IPv4 o IPV6_HEX_BYTES_COUNT (16)
 //                          para IPv6. La funcion asigna internamente un buffer del tamaño adecuado mediante HeapAlloc
@@ -211,6 +211,7 @@ BOOL GenerateIpFormat(
 
     if (dwIpFormat == IPV4_BYTES_COUNT)
     {
+        // Parametro de salida.
         *pszIp = (CHAR*)HeapAlloc(GetProcessHeap(), 0, IPV4_STRING_SIZE);
         if (!*pszIp)
         {
@@ -225,6 +226,7 @@ BOOL GenerateIpFormat(
 
     if (dwIpFormat == IPV6_HEX_BYTES_COUNT)
     {
+        // Parametro de salida.
         *pszIp = (CHAR*)HeapAlloc(GetProcessHeap(), 0, IPV6_STRING_SIZE);
         if (!*pszIp)
         {

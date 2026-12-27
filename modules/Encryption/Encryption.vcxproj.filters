@@ -21,9 +21,15 @@
     <ClCompile Include="encryption.c">
       <Filter>Archivos de origen</Filter>
     </ClCompile>
+    <ClCompile Include="aes.c">
+      <Filter>Archivos de origen</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="encryption.h">
+      <Filter>Archivos de encabezado</Filter>
+    </ClInclude>
+    <ClInclude Include="aes.h">
       <Filter>Archivos de encabezado</Filter>
     </ClInclude>
   </ItemGroup>

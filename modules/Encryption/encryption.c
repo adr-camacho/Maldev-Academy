@@ -2,6 +2,7 @@
 #include "encryption.h"
 #include "helpers.h"
 #include "CommonMacros.h"
+#include "aes.h"
 
 //__________________________________________________________________________________________________________________________________
 //----------------------------------------------------------------------------------------------------------------------------------
@@ -668,5 +669,194 @@ _END_OF_FUNCTION:
     {
         HeapFree(GetProcessHeap(), 0, pbPlainText);
     }
+    return bResult;
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------
+// [i] AesTinyEncrypt: La funcion AesTinyEncrypt combina la funcion auxiliar de relleno PadBufferPkcs7 del modulo Helpers
+//                     con tiny-AES para cifrar un buffer de texto plano de cualquier longitud no nula.
+//                     AesTinyEncrypt preserva el texto plano del llamador. La funcion primero llama a PadBufferPkcs7 para crear
+//                     una copia con relleno separada y luego cifra esa copia en situ.
+//                     El proceso de cifrado comienza pasando el texto plano a PadBufferPkcs7. El buffer devuelto tiene garantizado
+//                     un tamaño que es multiplo de 16, haciendolo adecuado para el cifrado CBC.
+//                     AES_init_ctx_iv entonces expande la clave AES proporcionada y copia el IV en la estructura AES_ctx.
+//                     El contexto inicializado se pasa a AES_CBC_encrypt_buffer, que reemplaza los bytes de texto plano por texto
+//                     cifrado.
+// 
+//                     Requiere los siguientes parametros:
+//                            - pPlainText: Un puntero al texto plano que sera cifrado.
+//                            - dwPlainSize: El tamaño del buffer de texto plano, en bytes.
+//                            - pKey: Un puntero a la clave AES-256 de 32 bytes.
+//                            - pIv: Un puntero al IV de 16 bytes usado para el modo CBC.
+//                            - ppCipherText: Recibe la direccion del buffer de texto cifrado asignado.
+//                            - pdwCipherSize: Recibe el tamaño del buffer de texto cifrado, en bytes.
+// 
+//                     Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
+//----------------------------------------------------------------------------------------------------------------------------------
+BOOL AesTinyEncrypt(
+    _In_ PBYTE pPlainText,
+    _In_ DWORD dwPlainSize,
+    _In_ PBYTE pKey,
+    _In_ PBYTE pIv,
+    _Out_ PBYTE* ppCipherText,
+    _Out_ PDWORD pdwCipherSize
+)
+{
+    struct AES_ctx ctx = { 0 };
+    PBYTE pbCipherText = NULL;
+    DWORD cbCipherText = 0x00;
+    HMODULE hHelpers = NULL;
+    PFN_PADBUFFERPKCS7 padBufferPkcs7 = NULL;
+    BOOL bResult = FALSE;
+    DWORD dwLastError;
+
+    if (!pPlainText || dwPlainSize == 0 || !pKey || !pIv || !ppCipherText || !pdwCipherSize)
+    {
+        SetLastError(ERROR_INVALID_PARAMETER);
+        goto _END_OF_FUNCTION;
+    }
+
+    hHelpers = LoadLibraryA("Helpers.dll");
+    if (!hHelpers)
+    {
+        dwLastError = GetLastError();
+        FAIL_AND_EXIT_WIN32("LoadLibraryA", &dwLastError);
+    }
+
+    padBufferPkcs7 = (PFN_PADBUFFERPKCS7)GetProcAddress(hHelpers, "PadBufferPkcs7");
+    if (!padBufferPkcs7)
+    {
+        dwLastError = GetLastError();
+        FAIL_AND_EXIT_WIN32("GetProcAddress", &dwLastError);
+    }
+    
+    // Crear una copia con relleno separada cuyo tamaño es multiplo de 16.
+    if (!padBufferPkcs7(pPlainText, dwPlainSize, AES_BLOCK_SIZE, &pbCipherText, &cbCipherText))
+    {
+        dwLastError = GetLastError();
+        FAIL_AND_EXIT_WIN32("PadBufferPkcs7", &dwLastError);
+    }
+
+    // Inicializar tinyAES context con la clave AES e IV.
+    AES_init_ctx_iv(&ctx, pKey, pIv);
+
+    // Encriptacion CBC de 'pbCipherText' in situ.
+    AES_CBC_encrypt_buffer(&ctx, pbCipherText, cbCipherText);
+
+    // Texto cifrado resultante de salida.
+    *ppCipherText = pbCipherText;
+    // Tamaño de salida del texto cifrado.
+    *pdwCipherSize = cbCipherText;
+
+    bResult = TRUE;
+
+_END_OF_FUNCTION:
+    // limpieza del contexto AES de la pila al salir, para no dejar la clave expandida en memoria.
+    SecureZeroMemory(&ctx, sizeof(ctx));
+
+    if (hHelpers)
+    {
+        FreeLibrary(hHelpers);
+    }
+
+    if (pbCipherText && !bResult) {
+        HeapFree(GetProcessHeap(), 0, pbCipherText);
+    }
+
+    return bResult;
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------
+// [i] AesTinyDecrypt: La funcion AesTinyDecrypt invierte el proceso de cifrado. Copia el texto cifrado en un buffer
+//                     recien asignado, inicializa un nuevo contexto de tiny-AES y descifra los datos copiados in situ.
+//                     Crear una copia es necesario porque AES_CBC_decrypt_buffer modifica el buffer que se le proporciona.
+//                     Esto permite que la funcion devuelva el texto plano recuperado sin alterar el texto cifrado del llamador.
+//                     Despues del descrifrado, la funcion valida y elimina el relleno PKCS#7. El byte final identifica el numero
+//                     esperado de bytes de relleno, y cada byte dentro de esa region final debe contener el mismo valor.
+// 
+//                     Requiere los siguientes parametros:
+//                            - pCipherText: Un puntero al texto cifrado que será descifrado.
+//                            - dwCipherSize: El tamaño del buffer de texto cifrado, en bytes.
+//                            - pKey: Un puntero a la clave AES-256 de 32 bytes.
+//                            - pIv: Un puntero al IV de 16 bytes usado para el modo CBC.
+//                            - ppPlainText: Recibe la dirección del buffer de texto plano recuperado.
+//                            - pdwPlainSize: Recibe el tamaño del texto plano recuperado, en bytes.
+// 
+//                      Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
+//----------------------------------------------------------------------------------------------------------------------------------
+BOOL AesTinyDecrypt(
+    _In_ PBYTE pCipherText,
+    _In_ DWORD dwCipherSize,
+    _In_ PBYTE pKey,
+    _In_ PBYTE pIv,
+    _Out_ PBYTE* ppPlainText,
+    _Out_ PDWORD pdwPlainSize
+)
+{
+    struct AES_ctx ctx = { 0 };
+    PBYTE pbPlainText = NULL;
+    DWORD cbPlainText = 0x00;
+    BYTE bPadLength = 0x00;
+    BOOL bResult = FALSE;
+    DWORD dwLastError;
+
+    if (!pCipherText || dwCipherSize == 0 || !pKey || !pIv || !ppPlainText || !pdwPlainSize)
+    {
+        SetLastError(ERROR_INVALID_PARAMETER);
+        goto _END_OF_FUNCTION;
+    }
+
+    // El tamaño del texto cifrado debe ser un multiplo no nulo de AES_BLOCK_SIZE (16).
+    if (dwCipherSize % AES_BLOCK_SIZE != 0)
+    {
+        goto _END_OF_FUNCTION;
+    }
+
+    pbPlainText = (PBYTE)HeapAlloc(GetProcessHeap(), 0, dwCipherSize);
+    if (!pbPlainText)
+    {
+        dwLastError = GetLastError();
+        FAIL_AND_EXIT_WIN32("HeapAlloc", &dwLastError);
+    }
+
+    memcpy(pbPlainText, pCipherText, dwCipherSize);
+
+    AES_init_ctx_iv(&ctx, pKey, pIv);
+
+    AES_CBC_decrypt_buffer(&ctx, pbPlainText, dwCipherSize);
+
+    bPadLength = pbPlainText[dwCipherSize - 1];
+    if (bPadLength == 0 || bPadLength > AES_BLOCK_SIZE)
+    {
+        goto _END_OF_FUNCTION;
+    }
+
+    for (DWORD i = dwCipherSize - bPadLength; i < dwCipherSize; i++)
+    {
+        if (pbPlainText[i] != bPadLength)
+        {
+            // Limpiar el texto plano descifrado antes de liberar el buffer para no dejar datos sensibles en memoria.
+            SecureZeroMemory(pbPlainText, dwCipherSize);
+            goto _END_OF_FUNCTION;
+        }
+    }
+
+    cbPlainText = dwCipherSize - bPadLength;
+
+    // Parametros de salida.
+    *ppPlainText = pbPlainText;
+    *pdwPlainSize = cbPlainText;
+
+    bResult = TRUE;
+
+_END_OF_FUNCTION:
+    // Limpieza del contexto AES de la pila al salir, para no dejar la clave expandida en memoria.
+    SecureZeroMemory(&ctx, sizeof(ctx));
+
+    if (pbPlainText && !bResult)
+    {
+        HeapFree(GetProcessHeap(), 0, pbPlainText);
+    }
+
     return bResult;
 }

@@ -4,3 +4,5 @@ EXPORTS
 
 PrintErrorWin32		@1
 DumpHexData			@2
+PadBufferPkcs7		@3
+GenerateIpFormat	@4
