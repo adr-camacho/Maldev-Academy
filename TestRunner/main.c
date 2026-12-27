@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <Windows.h>
-#include "main.h"
+
+typedef VOID(*PFN_RUNTESTS)();
 
 BOOL EjecutarTest(LPCSTR szDll) {
 

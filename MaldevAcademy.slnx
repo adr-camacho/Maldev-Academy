@@ -30,5 +30,5 @@
     <Project Path="tests/TestThreads/TestThreads.vcxproj" Id="8aae3064-0a5c-43b9-a178-19fd9da156f4" />
     <Project Path="tests/TestTokens/TestTokens.vcxproj" Id="e43a80a0-1e36-4b69-955a-ad9851589067" />
   </Folder>
-  <Project Path="ConsoleApplication/ConsoleApplication.vcxproj" Id="99e9ff97-d658-44e5-a6ce-52e9b7ff78a6" />
+  <Project Path="TestRunner/TestRunner.vcxproj" Id="99e9ff97-d658-44e5-a6ce-52e9b7ff78a6" />
 </Solution>

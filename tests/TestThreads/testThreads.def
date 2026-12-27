@@ -1,0 +1,4 @@
+LIBRARY TestThreads
+
+EXPORTS
+RunTests		@1

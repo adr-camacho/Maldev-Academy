@@ -1,13 +1,14 @@
 #include <stdio.h>
+#include <Windows.h>
 
 //__________________________________________________________________________________________________________________________________
 //----------------------------------------------------------------------------------------------------------------------------------
-// [+] TestProcess: Proyecto de consola para testear las funciones exportadas del modulo Process de forma aislada.
+// [+] TestProcess: Proyecto DLL para testear las funciones exportadas del modulo Process de forma aislada.
 //----------------------------------------------------------------------------------------------------------------------------------
 //----------------------------------------------------------------------------------------------------------------------------------
 
-int main(void)
+VOID RunTests()
 {
     printf("[*] Test placeholder\n");
-    return 0;
+    return;
 }

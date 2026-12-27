@@ -1,0 +1,4 @@
+LIBRARY TestSyscalls
+
+EXPORTS
+RunTests		@1

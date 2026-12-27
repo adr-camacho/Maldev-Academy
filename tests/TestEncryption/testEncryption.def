@@ -1,0 +1,4 @@
+LIBRARY TestEncryption
+
+EXPORTS
+RunTests		@1

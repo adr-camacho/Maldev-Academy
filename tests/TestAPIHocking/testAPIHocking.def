@@ -1,0 +1,4 @@
+LIBRARY TestAPIHocking
+
+EXPORTS
+RunTests    @1

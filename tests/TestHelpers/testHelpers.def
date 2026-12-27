@@ -1,0 +1,4 @@
+LIBRARY TestHelpers
+
+EXPORTS
+RunTests		@1

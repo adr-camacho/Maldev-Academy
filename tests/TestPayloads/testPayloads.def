@@ -1,0 +1,4 @@
+LIBRARY TestPayloads
+
+EXPORTS
+RunTest		@1

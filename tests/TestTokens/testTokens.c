@@ -1,15 +1,15 @@
 #include <stdio.h>
+#include <Windows.h>
 #include "helpers.h"
 #include "tokens.h"
 
 //__________________________________________________________________________________________________________________________________
 //----------------------------------------------------------------------------------------------------------------------------------
-// [+] TestTokens: Proyecto de consola para testear las funciones exportadas del modulo Tokens de forma aislada.
+// [+] TestTokens: Proyecto DLL para testear las funciones exportadas del modulo Tokens de forma aislada.
 //----------------------------------------------------------------------------------------------------------------------------------
 //----------------------------------------------------------------------------------------------------------------------------------
 
-
-int main(void)
+VOID RunTests()
 {
 	HMODULE hHelpers = NULL;
 	HMODULE hTokens = NULL;
@@ -22,7 +22,7 @@ int main(void)
 	{
 		dwLastError = GetLastError();
 		printf("[-] Error al cargar la libreria Helpers: %lu\n", dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 
 	printErrorWin32 = GetProcAddress(hHelpers, "PrintErrorWin32");
@@ -30,7 +30,7 @@ int main(void)
 	{
 		dwLastError = GetLastError();
 		printf("[-] Error al obtener la direccion de la funcion PrintErrorWin32: %lu\n", dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 
 	hTokens = LoadLibraryA("Tokens.dll");
@@ -38,7 +38,7 @@ int main(void)
 	{
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 
 //----------------------------------------------------------------------------------------------------------------------------------
@@ -57,6 +57,6 @@ int main(void)
 _CLEANUP:
 	if (hTokens)   FreeLibrary(hTokens);
 	if (hHelpers)      FreeLibrary(hHelpers);
-	return 0;
+	return;
 
 }

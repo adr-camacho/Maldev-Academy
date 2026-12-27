@@ -1,13 +1,14 @@
 #include <stdio.h>
+#include <Windows.h>
 
 //__________________________________________________________________________________________________________________________________
 //----------------------------------------------------------------------------------------------------------------------------------
-// [+] TestThreads: Proyecto de consola para testear las funciones exportadas del modulo Threads de forma aislada.
+// [+] TestThreads: Proyecto DLL para testear las funciones exportadas del modulo Threads de forma aislada.
 //----------------------------------------------------------------------------------------------------------------------------------
 //----------------------------------------------------------------------------------------------------------------------------------
 
-int main(void)
+VOID RunTests()
 {
     printf("[*] Test placeholder\n");
-    return 0;
+    return;
 }

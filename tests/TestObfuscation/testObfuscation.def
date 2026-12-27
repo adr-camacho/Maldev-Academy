@@ -1,0 +1,4 @@
+LIBRARY TestObfuscation
+
+EXPORTS
+RunTests

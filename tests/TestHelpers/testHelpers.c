@@ -1,15 +1,14 @@
 #include <stdio.h>
+#include <Windows.h>
 #include "helpers.h"
 
 //__________________________________________________________________________________________________________________________________
 //----------------------------------------------------------------------------------------------------------------------------------
-// [+] TestHelpers: Proyecto de consola para testear las funciones exportadas del modulo Helpers de forma aislada.
+// [+] TestHelpers: Proyecto DLL para testear las funciones exportadas del modulo Helpers de forma aislada.
 //----------------------------------------------------------------------------------------------------------------------------------
 //----------------------------------------------------------------------------------------------------------------------------------
 
-
-
-int main()
+VOID RunTests()
 {
 	HMODULE hHelpers = NULL;
 	DWORD dwLastError;
@@ -19,32 +18,36 @@ int main()
 	{
 		dwLastError = GetLastError();
 		printf("[-] Error al cargar la libreria Helpers: %lu\n", dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] PrintErrorWin32: Testeo de la funcion PrintErrorWin32.
 //----------------------------------------------------------------------------------------------------------------------------------
-	PFN_PRINTERRORWIN32 printErrorWin32 = GetProcAddress(hHelpers, "PrintErrorWin32");
+	PFN_PRINTERRORWIN32 printErrorWin32 = (PFN_PRINTERRORWIN32)GetProcAddress(hHelpers, "PrintErrorWin32");
 	if (!printErrorWin32)
 	{
 		dwLastError = GetLastError();
 		printf("[-] Error al obtener la direccion de la funcion PrintErrorWin32: %lu\n", dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] DumpHexData: Testeo de la funcion DumpHexData.
 //----------------------------------------------------------------------------------------------------------------------------------
-	PFN_DUMPHEXDATA dumpHexData = GetProcAddress(hHelpers, "DumpHexData");
+	PFN_DUMPHEXDATA dumpHexData = (PFN_DUMPHEXDATA)GetProcAddress(hHelpers, "DumpHexData");
 	if (!dumpHexData)
 	{
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 
 
 _CLEANUP:
-	if (hHelpers)      FreeLibrary(hHelpers);
-	return 0;
+	if (hHelpers)
+	{
+		FreeLibrary(hHelpers);
+	}
+
+	return;
 }

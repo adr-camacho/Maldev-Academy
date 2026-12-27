@@ -1,13 +1,14 @@
 #include <stdio.h>
+#include <Windows.h>
 
 //__________________________________________________________________________________________________________________________________
 //----------------------------------------------------------------------------------------------------------------------------------
-// [+] TestMemory: Proyecto de consola para testear las funciones exportadas del modulo Memory de forma aislada.
+// [+] TestMemory: Proyecto DLL para testear las funciones exportadas del modulo Memory de forma aislada.
 //----------------------------------------------------------------------------------------------------------------------------------
 //----------------------------------------------------------------------------------------------------------------------------------
 
-int main(void)
+VOID RunTests()
 {
     printf("[*] Test placeholder\n");
-    return 0;
+    return;
 }

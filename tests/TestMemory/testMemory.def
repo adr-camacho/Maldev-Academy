@@ -1,0 +1,4 @@
+LIBRARY TestMemory
+
+EXPORTS
+RunTests		@1

@@ -4,11 +4,11 @@
 
 //__________________________________________________________________________________________________________________________________
 //----------------------------------------------------------------------------------------------------------------------------------
-// [+] TestPayloads: Proyecto de consola para testear las funciones exportadas del modulo Payloads de forma aislada.
+// [+] TestPayloads: Proyecto DLL para testear las funciones exportadas del modulo Payloads de forma aislada.
 //----------------------------------------------------------------------------------------------------------------------------------
 //----------------------------------------------------------------------------------------------------------------------------------
 
-int main(void)
+VOID RunTests()
 {
 	HMODULE hPayloads = NULL;
 	HMODULE hHelpers = NULL;
@@ -19,21 +19,21 @@ int main(void)
 	{
 		dwLastError = GetLastError();
 		printf("[-] Error al cargar la libreria Helpers: %lu\n", dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 
 	PFN_PRINTERRORWIN32 printErrorWin32 = GetProcAddress(hHelpers, "PrintErrorWin32");
 	if (!printErrorWin32) {
 		dwLastError = GetLastError();
 		printf("[-] Error al obtener la direccion de la funcion PrintErrorWin32: %lu\n", dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 
 	hPayloads = LoadLibraryA("Payloads.dll");
 	if (!hPayloads) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] GetPayloadFromResource: Testeo de la funcion GetPayloadFromResource.
@@ -43,7 +43,7 @@ int main(void)
 	{
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 
 
@@ -55,12 +55,12 @@ int main(void)
 	if (!extractPayloadCopyFromResource) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 
 
 _CLEANUP:
 	if (hHelpers)      FreeLibrary(hHelpers);
 	if (hPayloads)	   FreeLibrary(hPayloads);
-	return 0;
+	return;
 }

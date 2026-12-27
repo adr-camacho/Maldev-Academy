@@ -1,0 +1,4 @@
+LIBRARY TestTokens
+
+EXPORTS
+RunTests		@1

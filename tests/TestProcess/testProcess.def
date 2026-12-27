@@ -1,0 +1,4 @@
+LIBRARY TestProcess
+
+EXPORTS
+RunTest		@1

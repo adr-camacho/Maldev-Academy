@@ -1,10 +1,11 @@
 #include <stdio.h>
+#include <Windows.h>
 #include "encryption.h"
 #include "helpers.h"
 
 //__________________________________________________________________________________________________________________________________
 //----------------------------------------------------------------------------------------------------------------------------------
-// [+] TestEncryption - Proyecto de consola para testear las funciones exportadas del modulo Encryption de forma aislada.
+// [+] TestEncryption - Proyecto DLL para testear las funciones exportadas del modulo Encryption de forma aislada.
 //----------------------------------------------------------------------------------------------------------------------------------
 //__________________________________________________________________________________________________________________________________
 
@@ -28,7 +29,9 @@ DWORD dwCipherSize = 0x00;
 PBYTE pRecovered = NULL;
 DWORD dwRecoveredSize = 0x00;
 
-int main()
+
+
+VOID RunTests()
 {
 	HMODULE hHelpers = NULL;
 	HMODULE hEncryption = NULL;
@@ -40,28 +43,29 @@ int main()
 	if (!hHelpers) {
 		dwLastError = GetLastError();
 		printf("[-] Error al cargar la libreria Helpers: %lu\n", dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 
 	printErrorWin32 = GetProcAddress(hHelpers, "PrintErrorWin32");
 	if (!printErrorWin32) {
 		dwLastError = GetLastError();
 		printf("[-] Error al obtener la direccion de la funcion PrintErrorWin32: %lu\n", dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 
 	dumpHexData = GetProcAddress(hHelpers, "DumpHexData");
 	if (!dumpHexData) {
 		dwLastError = GetLastError();
+		printf("[-] Error al obtener la direccion de la funcion DumpHexData: %lu\n", dwLastError);
 		printErrorWin32(dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 
 	hEncryption = LoadLibraryA("Encryption.dll");
 	if (!hEncryption) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 
 //__________________________________________________________________________________________________________________________________
@@ -81,7 +85,7 @@ int main()
 	if (!xorByOneKey) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 
 	
@@ -95,7 +99,7 @@ int main()
 	if (!xorByIndexKey) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 
 
@@ -106,7 +110,7 @@ int main()
 	if (!xorByInputKey) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 
 
@@ -117,7 +121,7 @@ int main()
 	if (!xorRollingByInputKey) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 
 //__________________________________________________________________________________________________________________________________
@@ -135,7 +139,7 @@ int main()
 	if (!rc4Init) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 
 //----------------------------------------------------------------------------------------------------------------------------------
@@ -145,7 +149,7 @@ int main()
 	if (!rc4Cipher) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] Rc4ViaSystemFunction032: Testeo de la funcion Rc4ViaSystemFunction032.
@@ -154,7 +158,7 @@ int main()
 	if (!rc4ViaSystemFunction032) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 //__________________________________________________________________________________________________________________________________
 //----------------------------------------------------------------------------------------------------------------------------------
@@ -173,14 +177,14 @@ int main()
 	if (!aesBcryptEncrypt) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 
 	aesBcryptDecrypt = (PFN_AESBCRYPTDECRYPT)GetProcAddress(hEncryption, "AesBCryptDecrypt");
 	if (!aesBcryptDecrypt) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 
 	//--- AesBCryptEncrypt / AesBCryptDecrypt ---
@@ -226,14 +230,14 @@ int main()
 	if (!aesTinyEncrypt) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 
 	aesTinyDecrypt = (PFN_AESTINYDECRYPT)GetProcAddress(hEncryption, "AesTinyDecrypt");
 	if (!aesTinyDecrypt) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 
 	//--- AesTinyEncrypt / AesTinyDecrypt ---
@@ -261,11 +265,11 @@ int main()
 	printf("[+] Texto recuperado [%d bytes]:\n", dwRecoveredSize);
 	dumpHexData(pRecovered, dwRecoveredSize);
 
-	_CLEANUP:
+_CLEANUP:
 	if (pCipherText)  HeapFree(GetProcessHeap(), 0, pCipherText);
 	if (pRecovered)   HeapFree(GetProcessHeap(), 0, pRecovered);
 	if (hEncryption)   FreeLibrary(hEncryption);
 	if (hHelpers)      FreeLibrary(hHelpers);
-	return 0;
+	return;
 
 }
