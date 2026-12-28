@@ -36,7 +36,7 @@ int main() {
 
     EjecutarTest("TestEncryption.dll");
     EjecutarTest("TestPayloads.dll");
-    // Añadir mas tests aqui
+
 
     printf("=== Fin ===\n");
     return 0;
