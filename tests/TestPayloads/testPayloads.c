@@ -12,7 +12,7 @@ VOID RunTests()
 {
 	HMODULE hPayloads = NULL;
 	HMODULE hHelpers = NULL;
-	DWORD dwLastError;
+	DWORD dwLastError = ERROR_SUCCESS;
 
 	hHelpers = LoadLibraryA("Helpers.dll");
 	if (!hHelpers)

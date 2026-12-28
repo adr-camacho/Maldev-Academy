@@ -157,6 +157,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="dllMain.c" />
     <ClCompile Include="testTokens.c" />
   </ItemGroup>
   <ItemGroup>

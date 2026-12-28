@@ -1,9 +1,10 @@
 #include <Windows.h>
 
-BOOL APIENTRY DllMain( HMODULE hModule,
-                       DWORD  ul_reason_for_call,
-                       LPVOID lpReserved
-                     )
+BOOL WINAPI DllMain(
+    _In_ HMODULE hModule,
+    _In_ DWORD  ul_reason_for_call,
+    _In_ LPVOID lpReserved
+)
 {
     switch (ul_reason_for_call)
     {

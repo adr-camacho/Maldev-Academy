@@ -1,14 +1,18 @@
-#include <windows.h>
+#include <Windows.h>
 
-BOOL WINAPI DllMain(HMODULE hModule, DWORD dwReason, LPVOID lpReserved)
+BOOL WINAPI DllMain(
+    _In_ HMODULE hModule,
+    _In_ DWORD  ul_reason_for_call,
+    _In_ LPVOID lpReserved
+)
 {
-	switch (dwReason) {
-		case DLL_PROCESS_ATTACH:
-		case DLL_THREAD_ATTACH:
-		case DLL_THREAD_DETACH:
-		case DLL_PROCESS_DETACH:
-			break;
-	}
-
-	return TRUE;
+    switch (ul_reason_for_call)
+    {
+    case DLL_PROCESS_ATTACH:
+    case DLL_THREAD_ATTACH:
+    case DLL_THREAD_DETACH:
+    case DLL_PROCESS_DETACH:
+        break;
+    }
+    return TRUE;
 }

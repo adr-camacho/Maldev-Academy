@@ -47,7 +47,7 @@ y un ejecutable de orquestacion.
 | Modulo | Area funcional | Funciones exportadas |
 |--------|----------------|----------------------|
 | `Helpers` | Utilidades de diagnostico y depuracion | `PrintErrorWin32`, `DumpHexData`, `PadBufferPkcs7`, `GenerateIpFormat` |
-| `Encryption` | Cifrado de payloads (XOR, RC4, AES) | `XorByOneKey`, `XorByIndexKey`, `XorByInputKey`, `XorRollingByInputKey`, `Rc4Init`, `Rc4Cipher`, `Rc4ViaSystemFunction032`, `AesBCryptEncrypt`, `AesBCryptDecrypt`, `AesTinyEncrypt`, `AesTinyDecrypt` |
+| `Encryption` | Cifrado de payloads (XOR, RC4, AES, ARX) | `XorByOneKey`, `XorByIndexKey`, `XorByInputKey`, `XorRollingByInputKey`, `Rc4Init`, `Rc4Cipher`, `Rc4ViaSystemFunction032`, `AesBCryptEncrypt`, `AesBCryptDecrypt`, `AesTinyEncrypt`, `AesTinyDecrypt`, `ChaCha20CryptInPlace`, `DeriveSessionKey32`, `LayeredTransformInPlace` |
 | `Obfuscation` | Ofuscacion de payloads (IPv4/IPv6, MAC, UUID) | En desarrollo |
 | `Memory` | Consulta de regiones de memoria virtual | `GetMemoryRegionInfo`, `GetMemoryInfoTargetProcess` |
 | `Payloads` | Extraccion de payloads embebidos como recursos | `GetPayloadFromResource`, `ExtractPayloadCopyFromResource` |

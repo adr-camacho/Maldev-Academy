@@ -76,14 +76,13 @@ BOOL WINAPI GetMemoryInfoTargetProcess(
         goto _END_OF_FUNCTION;
     }
 
-    hProcess = OpenProcess(dwDesiredAccess, FALSE, dwProcessId);
+    ZeroMemory(lpMbi, sizeof(*lpMbi));
 
+    hProcess = OpenProcess(dwDesiredAccess, FALSE, dwProcessId);
     if (!hProcess)
     {
         FAIL_AND_EXIT_WIN32("OpenProcess", &dwError);
     }
-
-    ZeroMemory(lpMbi, sizeof(*lpMbi));
 
     if (VirtualQueryEx(hProcess, lpcRemoteAddress, lpMbi, sizeof(*lpMbi)) == 0)
     {

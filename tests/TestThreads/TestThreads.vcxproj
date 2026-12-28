@@ -154,6 +154,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="dllMain.c" />
     <ClCompile Include="testThreads.c" />
   </ItemGroup>
   <ItemGroup>

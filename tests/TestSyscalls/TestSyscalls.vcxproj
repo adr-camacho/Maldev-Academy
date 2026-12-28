@@ -153,6 +153,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="dllMain.c" />
     <ClCompile Include="testSyscalls.c" />
   </ItemGroup>
   <ItemGroup>

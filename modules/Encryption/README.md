@@ -24,6 +24,9 @@ RC4 via API del sistema, AES-256-CBC via BCrypt y AES-256-CBC via tiny-AES-c.
 | `AesBCryptDecrypt` | AES-256-CBC descifrado via BCrypt API |
 | `AesTinyEncrypt` | AES-256-CBC cifrado via tiny-AES-c con relleno PKCS#7 |
 | `AesTinyDecrypt` | AES-256-CBC descifrado via tiny-AES-c con validacion y eliminacion de relleno PKCS#7 |
+| `ChaCha20CryptInPlace` | Cifrado/descifrado ChaCha20 in-place con clave de 32 bytes y nonce de 12 bytes |
+| `DeriveSessionKey32` | Deriva una clave de sesion de 32 bytes a partir de seed, contexto y rondas |
+| `LayeredTransformInPlace` | Transformacion multicapa in-place: XOR ciclico + ChaCha20 |
 
 ## Componentes
 

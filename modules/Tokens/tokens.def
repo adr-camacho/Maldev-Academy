@@ -1,5 +1,4 @@
 LIBRARY Tokens
 
 EXPORTS
-
 EnableProcessPrivilege	@1

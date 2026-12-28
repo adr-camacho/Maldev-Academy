@@ -7,7 +7,7 @@
     <File Path="common/CommonMacros.h" />
   </Folder>
   <Folder Name="/modules/">
-    <Project Path="modules/APIHocking/APIHocking.vcxproj" Id="ff6b2d92-e92d-4bde-89fa-461ca395bf0b" />
+    <Project Path="modules/APIHooking/APIHooking.vcxproj" Id="ff6b2d92-e92d-4bde-89fa-461ca395bf0b" />
     <Project Path="modules/Encryption/Encryption.vcxproj" Id="6629f9c8-3809-489e-a369-1b748bb17385" />
     <Project Path="modules/Helpers/Helpers.vcxproj" Id="a156ef27-3deb-4a03-b19f-9dff29e790b4" />
     <Project Path="modules/Memory/Memory.vcxproj" Id="809bc311-3ddf-4ad3-b40b-26c9df42ded6" />
@@ -19,7 +19,7 @@
     <Project Path="modules/Tokens/Tokens.vcxproj" Id="6ab8ee7f-4d70-444e-a10e-90b8acee0ea0" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/TestAPIHocking/TestAPIHocking.vcxproj" Id="c6e4134d-45a6-49dc-baa4-47bfa17f23b5" />
+    <Project Path="tests/TestAPIHooking/TestAPIHooking.vcxproj" Id="c6e4134d-45a6-49dc-baa4-47bfa17f23b5" />
     <Project Path="tests/TestEncryption/TestEncryption.vcxproj" Id="fc60b362-77a7-4766-865d-7bfdbd661baf" />
     <Project Path="tests/TestHelpers/TestHelpers.vcxproj" Id="4825cb39-771f-491b-884a-0e7135870500" />
     <Project Path="tests/TestMemory/TestMemory.vcxproj" Id="b6e6917c-bd6e-4e83-a809-8b49543e3983" />

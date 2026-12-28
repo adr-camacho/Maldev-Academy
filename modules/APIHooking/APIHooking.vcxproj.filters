@@ -18,17 +18,17 @@
     <ClCompile Include="dllmain.c">
       <Filter>Archivos de origen</Filter>
     </ClCompile>
-    <ClCompile Include="apiHocking.c">
+    <ClCompile Include="apiHooking.c">
       <Filter>Archivos de origen</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="apiHocking.h">
+    <ClInclude Include="apiHooking.h">
       <Filter>Archivos de encabezado</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="apiHocking.def">
+    <None Include="apiHooking.def">
       <Filter>Archivos de origen</Filter>
     </None>
   </ItemGroup>

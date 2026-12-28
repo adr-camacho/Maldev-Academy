@@ -1,6 +1,5 @@
 LIBRARY	Memory
 
 EXPORTS
-
 GetMemoryRegionInfo				@1
 GetMemoryInfoTargetProcess		@2

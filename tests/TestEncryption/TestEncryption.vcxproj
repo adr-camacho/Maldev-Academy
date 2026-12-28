@@ -157,6 +157,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="dllMain.c" />
     <ClCompile Include="testEncryption.c" />
   </ItemGroup>
   <ItemGroup>

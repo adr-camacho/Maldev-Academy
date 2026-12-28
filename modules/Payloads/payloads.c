@@ -10,35 +10,39 @@
 
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] GetPayloadFromResource: Obtiene el puntero y el tamaño de un recurso RT_RCDATA mediante las APIs estándar de Win32.
+// 
 //                             Requiere los siguientes parametros:
-//                                  - hModule: 
-//                                  - dwRscId: 
-//                                  - ppPayloadData: 
-//                                  - pdwPayloadSize
+//                                  - hModule: Handle al modulo que contiene el recurso. Si es NULL,
+//                                             se utiliza el modulo ejecutable actual.
+//                                  - dwRscId: Identificador numerico del recurso a localizar.
+//                                  - ppBufferData: Un puntero a una variable que recibe la direccion
+//                                                  del recurso bloqueado en memoria (solo lectura).
+//                                  - pdwBufferSize: Un puntero a una variable que recibe el tamaño del recurso, en bytes.
+// 
 //                             Devuelve TRUE si se localiza y bloquea correctamente; FALSE en caso contrario.
 //----------------------------------------------------------------------------------------------------------------------------------
 BOOL GetPayloadFromResource(
     _In_opt_ HMODULE hModule,
     _In_ DWORD dwRscId,
-    _Outptr_ PVOID* ppPayloadData,
-    _Out_ PDWORD pdwPayloadSize
+    _Outptr_ PVOID* ppBufferData,
+    _Out_ PDWORD pdwBufferSize
 )
 {
     BOOL bResult = FALSE;
     DWORD dwError = ERROR_SUCCESS;
     HRSRC hRsrc = NULL;
     HGLOBAL hGlobal = NULL;
-    PVOID pPayloadAddress = NULL;
-    DWORD dwPayloadSize = 0;
+    PVOID pBufferAddress = NULL;
+    DWORD dwBufferSize = 0;
 
-    if (!ppPayloadData || !pdwPayloadSize)
+    if (!ppBufferData || !pdwBufferSize)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
     }
 
-    *ppPayloadData = NULL;
-    *pdwPayloadSize = 0;
+    *ppBufferData = NULL;
+    *pdwBufferSize = 0;
 
 
     hRsrc = FindResourceW(hModule, MAKEINTRESOURCEW(dwRscId), RT_RCDATA);
@@ -48,8 +52,8 @@ BOOL GetPayloadFromResource(
     }
 
 
-    dwPayloadSize = SizeofResource(hModule, hRsrc);
-    if (dwPayloadSize == 0)
+    dwBufferSize = SizeofResource(hModule, hRsrc);
+    if (dwBufferSize == 0)
     {
         FAIL_AND_EXIT_WIN32("SizeofResource", &dwError);
     }
@@ -60,14 +64,14 @@ BOOL GetPayloadFromResource(
         FAIL_AND_EXIT_WIN32("LoadResource", &dwError);
     }
 
-    pPayloadAddress = LockResource(hGlobal);
-    if (pPayloadAddress == NULL)
+    pBufferAddress = LockResource(hGlobal);
+    if (pBufferAddress == NULL)
     {
         FAIL_AND_EXIT_WIN32("LockResource", &dwError);
     }
 
-    *ppPayloadData = pPayloadAddress;
-    *pdwPayloadSize = dwPayloadSize;
+    *ppBufferData = pBufferAddress;
+    *pdwBufferSize = dwBufferSize;
     bResult = TRUE;
 
 _END_OF_FUNCTION:
@@ -75,24 +79,29 @@ _END_OF_FUNCTION:
     {
         SetLastError(dwError);
     }
+
     return bResult;
 }
 
 
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] ExtractPayloadCopyFromResource: Copia el recurso a un buffer nuevo en el heap del proceso (debe liberarse con HeapFree).
+// 
 //                                     Requiere los siguientes parametros:
-//                                          - hModule: 
-//                                          - dwRscId: 
-//                                          - ppBufferCopy: 
-//                                          - pdwPayloadSize: 
+//                                          - hModule: Handle al modulo que contiene el recurso. Si es NULL,
+//                                                     se utiliza el modulo ejecutable actual.
+//                                          - dwRscId: Identificador numerico del recurso a localizar.
+//                                          - ppBufferCopy: Un puntero a una variable que recibe la direccion
+//                                                          del buffer copiado en el heap del proceso.
+//                                          - pdwPayloadSize: Un puntero a una variable que recibe el tamaño de la copia, en bytes. 
+// 
 //                             Devuelve TRUE si se localiza y bloquea correctamente; FALSE en caso contrario.
 //----------------------------------------------------------------------------------------------------------------------------------
 BOOL ExtractPayloadCopyFromResource(
-    HMODULE hModule,
-    DWORD dwRscId,
-    PVOID* ppBufferCopy,
-    PDWORD pdwPayloadSize
+    _In_opt_ HMODULE hModule,
+    _In_    DWORD dwRscId,
+    _Outptr_ PVOID* ppBufferCopy,
+    _Out_   PDWORD pdwBufferSize
 )
 {
     BOOL bResult = FALSE;
@@ -101,14 +110,14 @@ BOOL ExtractPayloadCopyFromResource(
     PVOID pHeapCopy = NULL;
     DWORD dwError = ERROR_SUCCESS;
 
-    if (!ppBufferCopy || !pdwPayloadSize)
+    if (!ppBufferCopy || !pdwBufferSize)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
     }
 
     *ppBufferCopy = NULL;
-    *pdwPayloadSize = 0;
+    *pdwBufferSize = 0;
 
     if (!GetPayloadFromResource(hModule, dwRscId, &pRawData, &dwSize))
     {
@@ -129,25 +138,24 @@ BOOL ExtractPayloadCopyFromResource(
 
     memcpy(pHeapCopy, pRawData, dwSize);
     *ppBufferCopy = pHeapCopy;
-    *pdwPayloadSize = dwSize;
+    *pdwBufferSize = dwSize;
     bResult = TRUE;
 
 _END_OF_FUNCTION:
     if (!bResult)
     {
-        SecureZeroMemory(pHeapCopy, dwSize);
         if (pHeapCopy != NULL)
         {
+            SecureZeroMemory(pHeapCopy, dwSize);
             HeapFree(GetProcessHeap(), 0, pHeapCopy);
-            pHeapCopy = NULL;
         }
         if (ppBufferCopy != NULL)
         {
             *ppBufferCopy = NULL;
         }
-        if (pdwPayloadSize != NULL)
+        if (pdwBufferSize != NULL)
         {
-            *pdwPayloadSize = 0;
+            *pdwBufferSize = 0;
         }
         if (dwError != ERROR_SUCCESS)
         {

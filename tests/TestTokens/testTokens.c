@@ -15,7 +15,7 @@ VOID RunTests()
 	HMODULE hTokens = NULL;
 	PFN_PRINTERRORWIN32 printErrorWin32 = NULL;
 	PFN_ENABLEPROCESSPRIVILEGE enableProcessPrivilege = NULL;
-	DWORD dwLastError;
+	DWORD dwLastError = ERROR_SUCCESS;
 
 	hHelpers = LoadLibraryA("Helpers.dll");
 	if (!hHelpers)

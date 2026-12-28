@@ -34,9 +34,16 @@ _CLEAN:
 int main() {
     printf("=== Test Suite ===\n\n");
 
+    EjecutarTest("TestAPIHooking.dll");
     EjecutarTest("TestEncryption.dll");
+    EjecutarTest("TestHelpers.dll");
+    EjecutarTest("TestMemory.dll");
+    EjecutarTest("TestObfuscation.dll");
     EjecutarTest("TestPayloads.dll");
-
+    EjecutarTest("TestProcess.dll");
+    EjecutarTest("TestSyscalls.dll");
+    EjecutarTest("TestThreads.dll");
+    EjecutarTest("TestTokens.dll");
 
     printf("=== Fin ===\n");
     return 0;
