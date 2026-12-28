@@ -13,3 +13,6 @@ AesBCryptEncrypt				@8
 AesBCryptDecrypt				@9
 AesTinyEncrypt					@10
 AesTinyDecrypt					@11
+ChaCha20CryptInPlace			@12
+DeriveSessionKey32				@13
+LayeredTransformInPlace			@14

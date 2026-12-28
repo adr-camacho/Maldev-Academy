@@ -1,53 +1,54 @@
 #pragma once
 #include <Windows.h>
 
+typedef BOOL(*PFN_XORBYONEKEY)(
+    _Inout_ PBYTE pShellcode,
+    _In_ SIZE_T szShellcode,
+    _In_ const BYTE bKey
+);
 BOOL XorByOneKey(
     _Inout_ PBYTE pShellcode,
     _In_ SIZE_T szShellcode,
     _In_ const BYTE bKey
 );
-typedef BOOL(*PFN_XORBYONEKEY)(
+
+typedef BOOL(*PFN_XORBYINDEXKEY)(
     _Inout_ PBYTE pShellcode,
     _In_ SIZE_T szShellcode,
     _In_ const BYTE bKey
-    );
-
+);
 BOOL XorByIndexKey(
     _Inout_ PBYTE pShellcode,
     _In_ SIZE_T szShellcode,
     _In_ const BYTE bKey
 );
-typedef BOOL(*PFN_XORBYINDEXKEY)(
-    _Inout_ PBYTE pShellcode,
-    _In_ SIZE_T szShellcode,
-    _In_ const BYTE bKey
-    );
 
-BOOL XorByInputKey(
-    _Inout_ PBYTE pShellcode,
-    _In_ SIZE_T szShellcode,
-    _In_ const BYTE* pbKey,
-    _In_ SIZE_T szKeySize
-);
 typedef BOOL(*PFN_XORBYINPUTKEY)(
     _Inout_ PBYTE pShellcode,
     _In_ SIZE_T szShellcode,
     _In_ const BYTE* pbKey,
     _In_ SIZE_T szKeySize
 );
-
-BOOL XorRollingByInputKey(
+BOOL XorByInputKey(
     _Inout_ PBYTE pShellcode,
     _In_ SIZE_T szShellcode,
     _In_ const BYTE* pbKey,
     _In_ SIZE_T szKeySize
 );
+
 typedef BOOL(*PFN_XORROLLINGBYINPUTKEY)(
     _Inout_ PBYTE pShellcode,
     _In_ SIZE_T szShellcode,
     _In_ const BYTE* pbKey,
     _In_ SIZE_T szKeySize
 );
+BOOL XorRollingByInputKey(
+    _Inout_ PBYTE pShellcode,
+    _In_ SIZE_T szShellcode,
+    _In_ const BYTE* pbKey,
+    _In_ SIZE_T szKeySize
+);
+
 
 typedef struct _Rc4Context
 {
@@ -56,29 +57,30 @@ typedef struct _Rc4Context
     unsigned char permutations[256];
 } Rc4Context, * PRc4Context;
 
-BOOL Rc4Init(
-    _In_ PRc4Context pRc4Context,
-    _In_ const unsigned char* pKey,
-    _In_ size_t szLength
-);
 typedef BOOL(*PFN_RC4INIT)(
     _In_ PRc4Context pRc4Context,
     _In_ const unsigned char* pKey,
     _In_ size_t szLength
 );
-
-BOOL Rc4Cipher(
+BOOL Rc4Init(
     _In_ PRc4Context pRc4Context,
-    _In_ const unsigned char* pInput,
-    _Out_ unsigned char* pOutput,
+    _In_ const unsigned char* pKey,
     _In_ size_t szLength
 );
+
 typedef BOOL(*PFN_RC4CIPHER)(
     _In_ PRc4Context pRc4Context,
     _In_ const unsigned char* pInput,
     _Out_ unsigned char* pOutput,
     _In_ size_t szLength
 );
+BOOL Rc4Cipher(
+    _In_ PRc4Context pRc4Context,
+    _In_ const unsigned char* pInput,
+    _Out_ unsigned char* pOutput,
+    _In_ size_t szLength
+);
+
 
 typedef struct _USTRING
 {
@@ -92,31 +94,24 @@ typedef NTSTATUS(NTAPI* fnSystemFunction032)(
     PUSTRING key
 );
 
-BOOL Rc4ViaSystemFunction032(
-    _In_ PBYTE pRc4Key,
-    _In_ PBYTE pPayloadData,
-    _In_ DWORD dwRc4KeySize,
-    _In_ DWORD dwPayloadSize
-);
 typedef BOOL(*PFN_RC4VIASYSTEMFUNCTION032)(
     _In_ PBYTE pRc4Key,
     _In_ PBYTE pPayloadData,
     _In_ DWORD dwRc4KeySize,
     _In_ DWORD dwPayloadSize
 );
+BOOL Rc4ViaSystemFunction032(
+    _In_ PBYTE pRc4Key,
+    _In_ PBYTE pPayloadData,
+    _In_ DWORD dwRc4KeySize,
+    _In_ DWORD dwPayloadSize
+);
+
 
 #define AES_KEY_SIZE 32
 #define AES_IV_SIZE 16
 #define AES_BLOCK_SIZE 16
 
-BOOL AesBCryptEncrypt(
-    _In_ PBYTE pPlainText,
-    _In_ DWORD dwPlainSize,
-    _In_ PBYTE pKey,
-    _In_ PBYTE pIv,
-    _Out_ PBYTE* ppCypherText,
-    _Out_ PDWORD pdwCypherSize
-);
 typedef BOOL(*PFN_AESBCRYPTENCRYPT)(
     _In_ PBYTE pPlainText,
     _In_ DWORD dwPlainSize,
@@ -125,7 +120,23 @@ typedef BOOL(*PFN_AESBCRYPTENCRYPT)(
     _Out_ PBYTE* ppCypherText,
     _Out_ PDWORD pdwCypherSize
 );
+BOOL AesBCryptEncrypt(
+    _In_ PBYTE pPlainText,
+    _In_ DWORD dwPlainSize,
+    _In_ PBYTE pKey,
+    _In_ PBYTE pIv,
+    _Out_ PBYTE* ppCypherText,
+    _Out_ PDWORD pdwCypherSize
+);
 
+typedef BOOL(*PFN_AESBCRYPTDECRYPT)(
+    _In_ PBYTE pCipherText,
+    _In_ DWORD dwCipherSize,
+    _In_ PBYTE pKey,
+    _In_ PBYTE pIv,
+    _Out_ PBYTE* ppPlainText,
+    _Out_ PDWORD pdwPlainSize
+);
 BOOL AesBCryptDecrypt(
     _In_ PBYTE pCipherText,
     _In_ DWORD dwCipherSize,
@@ -134,23 +145,7 @@ BOOL AesBCryptDecrypt(
     _Out_ PBYTE* ppPlainText,
     _Out_ PDWORD pdwPlainSize
 );
-typedef BOOL (*PFN_AESBCRYPTDECRYPT)(
-    _In_ PBYTE pCipherText,
-    _In_ DWORD dwCipherSize,
-    _In_ PBYTE pKey,
-    _In_ PBYTE pIv,
-    _Out_ PBYTE* ppPlainText,
-    _Out_ PDWORD pdwPlainSize
-);
 
-BOOL AesTinyEncrypt(
-    _In_ PBYTE pPlainText,
-    _In_ DWORD dwPlainSize,
-    _In_ PBYTE pKey,
-    _In_ PBYTE pIv,
-    _Out_ PBYTE* ppCipherText,
-    _Out_ PDWORD pdwCipherSize
-);
 typedef BOOL(*PFN_AESTINYENCRYPT)(
     _In_ PBYTE pPlainText,
     _In_ DWORD dwPlainSize,
@@ -159,7 +154,23 @@ typedef BOOL(*PFN_AESTINYENCRYPT)(
     _Out_ PBYTE* ppCipherText,
     _Out_ PDWORD pdwCipherSize
 );
+BOOL AesTinyEncrypt(
+    _In_ PBYTE pPlainText,
+    _In_ DWORD dwPlainSize,
+    _In_ PBYTE pKey,
+    _In_ PBYTE pIv,
+    _Out_ PBYTE* ppCipherText,
+    _Out_ PDWORD pdwCipherSize
+);
 
+typedef BOOL(*PFN_AESTINYDECRYPT)(
+    _In_ PBYTE pCipherText,
+    _In_ DWORD dwCipherSize,
+    _In_ PBYTE pKey,
+    _In_ PBYTE pIv,
+    _Out_ PBYTE* ppPlainText,
+    _Out_ PDWORD pdwPlainSize
+);
 BOOL AesTinyDecrypt(
     _In_ PBYTE pCipherText,
     _In_ DWORD dwCipherSize,
@@ -168,11 +179,54 @@ BOOL AesTinyDecrypt(
     _Out_ PBYTE* ppPlainText,
     _Out_ PDWORD pdwPlainSize
 );
-typedef BOOL(*PFN_AESTINYDECRYPT)(
-    _In_ PBYTE pCipherText,
-    _In_ DWORD dwCipherSize,
-    _In_ PBYTE pKey,
-    _In_ PBYTE pIv,
-    _Out_ PBYTE* ppPlainText,
-    _Out_ PDWORD pdwPlainSize
+
+typedef BOOL(*PFN_CHACHA20CRYPTINPLACE)(
+    _Inout_updates_bytes_(szBuffer) PBYTE pBuffer,
+    _In_ SIZE_T szBuffer,
+    _In_reads_bytes_(32) const BYTE* pKey32,
+    _In_reads_bytes_(12) const BYTE* pNonce12,
+    _In_ DWORD dwCounter
+    );
+BOOL ChaCha20CryptInPlace(
+    _Inout_updates_bytes_(szBuffer) PBYTE pBuffer,
+    _In_ SIZE_T szBuffer,
+    _In_reads_bytes_(32) const BYTE* pKey32,
+    _In_reads_bytes_(12) const BYTE* pNonce12,
+    _In_ DWORD dwCounter
+);
+
+typedef BOOL(*PFN_DERIVESESSIONKEY32)(
+    _In_reads_bytes_(szSeed) const BYTE* pSeed,
+    _In_ SIZE_T szSeed,
+    _In_reads_bytes_(szContext) const BYTE* pContext,
+    _In_ SIZE_T szContext,
+    _In_ DWORD dwRounds,
+    _Out_writes_bytes_(32) PBYTE pOutKey32
+);
+BOOL DeriveSessionKey32(
+    _In_reads_bytes_(szSeed) const BYTE* pSeed,
+    _In_ SIZE_T szSeed,
+    _In_reads_bytes_(szContext) const BYTE* pContext,
+    _In_ SIZE_T szContext,
+    _In_ DWORD dwRounds,
+    _Out_writes_bytes_(32) PBYTE pOutKey32
+);
+
+typedef BOOL(*PFN_LAYEREDTRANSFORMINPLACE)(
+    _In_ BOOL bEncrypt,
+    _Inout_updates_bytes_(szBuffer) PBYTE pBuffer,
+    _In_ SIZE_T szBuffer,
+    _In_reads_bytes_(32) const BYTE* pKey32,
+    _In_reads_bytes_(12) const BYTE* pNonce12,
+    _In_reads_bytes_(szXorKey) const BYTE* pXorKey,
+    _In_ SIZE_T szXorKey
+    );
+BOOL LayeredTransformInPlace(
+    _In_ BOOL bEncrypt,
+    _Inout_updates_bytes_(szBuffer) PBYTE pBuffer,
+    _In_ SIZE_T szBuffer,
+    _In_reads_bytes_(32) const BYTE* pKey32,
+    _In_reads_bytes_(12) const BYTE* pNonce12,
+    _In_reads_bytes_(szXorKey) const BYTE* pXorKey,
+    _In_ SIZE_T szXorKey
 );

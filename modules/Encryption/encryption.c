@@ -182,13 +182,13 @@ _END_OF_FUNCTION:
 //----------------------------------------------------------------------------------------------------------------------------------
 BOOL Rc4Init(
     _In_ PRc4Context pRc4Context,
-    _In_ const unsigned char* pKey,
-    _In_ size_t szLength
+    _In_ const BYTE* pKey,
+    _In_ SIZE_T szLength
 )
 {
-    unsigned int i;
-    unsigned int j;
-    unsigned char temp;
+    DWORD i;
+    DWORD j;
+    BYTE temp;
     BOOL bResult = FALSE;
 
     if (!pRc4Context || !pKey || szLength == 0)
@@ -233,12 +233,12 @@ _END_OF_FUNCTION:
 //----------------------------------------------------------------------------------------------------------------------------------
 BOOL Rc4Cipher(
     _In_ PRc4Context pRc4Context,
-    _In_ const unsigned char* pInput,
-    _Out_ unsigned char* pOutput,
-    _In_ size_t szLength
+    _In_ const BYTE* pInput,
+    _Out_ PBYTE pOutput,
+    _In_ SIZE_T szLength
 )
 {
-    unsigned char temp;
+    BYTE temp;
     BOOL bResult = FALSE;
 
     if (!pRc4Context || !pInput || !pOutput || szLength == 0)
@@ -247,9 +247,9 @@ BOOL Rc4Cipher(
         goto _END_OF_FUNCTION;
     }
 
-    unsigned int i = pRc4Context->i;
-    unsigned int j = pRc4Context->j;
-    unsigned char* pPermutations = pRc4Context->permutations;
+    DWORD i = pRc4Context->i;
+    DWORD j = pRc4Context->j;
+    PBYTE pPermutations = pRc4Context->permutations;
 
     while (szLength > 0)
     {
@@ -409,7 +409,7 @@ BOOL AesBCryptEncrypt(
     _In_ DWORD dwPlainSize,
     _In_ PBYTE pKey,
     _In_ PBYTE pIv,
-    _Out_ PBYTE* pbCypherText,
+    _Out_ PBYTE* ppCypherText,
     _Out_ PDWORD pdwCypherSize
 )
 {
@@ -424,11 +424,14 @@ BOOL AesBCryptEncrypt(
     BYTE pIvCopy[AES_IV_SIZE] = { 0 };
     BOOL bResult = FALSE;
 
-    if (!pPlainText || dwPlainSize == 0 || !pKey || !pIv || !pbCypherText || !pdwCypherSize)
+    if (!pPlainText || dwPlainSize == 0 || !pKey || !pIv || !ppCypherText || !pdwCypherSize)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
     }
+
+    *ppCypherText = NULL;
+    *pdwCypherSize = 0;
 
     memcpy(pIvCopy, pIv, AES_IV_SIZE);
 
@@ -453,6 +456,7 @@ BOOL AesBCryptEncrypt(
     pbKeyObject = (PBYTE)HeapAlloc(GetProcessHeap(), 0, cbKeyObject);
     if (!pbKeyObject)
     {
+        SetLastError(ERROR_OUTOFMEMORY);
         goto _END_OF_FUNCTION;
     }
 
@@ -486,6 +490,7 @@ BOOL AesBCryptEncrypt(
     pbCipherText = (PBYTE)HeapAlloc(GetProcessHeap(), 0, cbCipherText);
     if (!pbCipherText)
     {
+        SetLastError(ERROR_OUTOFMEMORY);
         goto _END_OF_FUNCTION;
     }
 
@@ -499,30 +504,31 @@ BOOL AesBCryptEncrypt(
     }
 
     // Texto cifrado resultante.
-    *pbCypherText = pbCipherText;
+    *ppCypherText = pbCipherText;
     // Tamaño de salida del texto cifrado.
     *pdwCypherSize = (DWORD)cbResult;
     bResult = TRUE;
 
- _END_OF_FUNCTION:
+_END_OF_FUNCTION:
     if (hKey)
     {
-        // Destruye el handle de clave simetrica despues de que el cifrado se completa.
         BCryptDestroyKey(hKey);
     }
     if (hAlgorithm)
     {
-        // Cierra el handle del proveedor de algoritmo AES cuando ya no se necesita.
         BCryptCloseAlgorithmProvider(hAlgorithm, 0);
     }
     if (pbKeyObject)
     {
+        SecureZeroMemory(pbKeyObject, cbKeyObject);
         HeapFree(GetProcessHeap(), 0, pbKeyObject);
     }
     if (pbCipherText && !bResult)
     {
         HeapFree(GetProcessHeap(), 0, pbCipherText);
     }
+
+    SecureZeroMemory(pIvCopy, sizeof(pIvCopy));
     return bResult;
 }
 
@@ -575,6 +581,9 @@ BOOL AesBCryptDecrypt(
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
     }
+    
+    *ppPlainText = NULL;
+    *pdwPlainSize = 0;
 
     memcpy(pIvCopy, pIv, AES_IV_SIZE);
 
@@ -599,6 +608,7 @@ BOOL AesBCryptDecrypt(
     pbKeyObject = (PBYTE)HeapAlloc(GetProcessHeap(), 0, cbKeyObject);
     if (!pbKeyObject)
     {
+        SetLastError(ERROR_OUTOFMEMORY);
         goto _END_OF_FUNCTION;
     }
 
@@ -632,6 +642,7 @@ BOOL AesBCryptDecrypt(
     pbPlainText = (PBYTE)HeapAlloc(GetProcessHeap(), 0, cbPlainText);
     if (!pbPlainText)
     {
+        SetLastError(ERROR_OUTOFMEMORY);
         goto _END_OF_FUNCTION;
     }
 
@@ -653,22 +664,24 @@ BOOL AesBCryptDecrypt(
 _END_OF_FUNCTION:
     if (hKey)
     {
-        // Destruye el handle de clave simetrica despues de que el descifrado se completa.
         BCryptDestroyKey(hKey);
     }
     if (hAlgorithm)
     {
-        // Cierra el handle del proveedor de algoritmo AES cuando ya no se necesita.
         BCryptCloseAlgorithmProvider(hAlgorithm, 0);
     }
     if (pbKeyObject)
     {
+        SecureZeroMemory(pbKeyObject, cbKeyObject);
         HeapFree(GetProcessHeap(), 0, pbKeyObject);
     }
     if (pbPlainText && !bResult)
     {
+        SecureZeroMemory(pbPlainText, cbPlainText);
         HeapFree(GetProcessHeap(), 0, pbPlainText);
     }
+
+    SecureZeroMemory(pIvCopy, sizeof(pIvCopy));
     return bResult;
 }
 
@@ -708,13 +721,16 @@ BOOL AesTinyEncrypt(
     HMODULE hHelpers = NULL;
     PFN_PADBUFFERPKCS7 padBufferPkcs7 = NULL;
     BOOL bResult = FALSE;
-    DWORD dwLastError;
+    DWORD dwLastError = ERROR_SUCCESS;
 
     if (!pPlainText || dwPlainSize == 0 || !pKey || !pIv || !ppCipherText || !pdwCipherSize)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
     }
+
+    *ppCipherText = NULL;
+    *pdwCipherSize = 0;
 
     hHelpers = LoadLibraryA("Helpers.dll");
     if (!hHelpers)
@@ -731,9 +747,10 @@ BOOL AesTinyEncrypt(
     }
     
     // Crear una copia con relleno separada cuyo tamaño es multiplo de 16.
-    if (!padBufferPkcs7(pPlainText, dwPlainSize, AES_BLOCK_SIZE, &pbCipherText, &cbCipherText))
+    if (!padBufferPkcs7(pPlainText, dwPlainSize, AES_BLOCK_SIZE, &pbCipherText, &cbCipherText) ||
+        !pbCipherText || cbCipherText == 0 || (cbCipherText % AES_BLOCK_SIZE) != 0)
     {
-        dwLastError = GetLastError();
+        dwLastError = (GetLastError() != ERROR_SUCCESS) ? GetLastError() : ERROR_INVALID_DATA;
         FAIL_AND_EXIT_WIN32("PadBufferPkcs7", &dwLastError);
     }
 
@@ -760,6 +777,7 @@ _END_OF_FUNCTION:
     }
 
     if (pbCipherText && !bResult) {
+        SecureZeroMemory(pbCipherText, cbCipherText);
         HeapFree(GetProcessHeap(), 0, pbCipherText);
     }
 
@@ -798,7 +816,7 @@ BOOL AesTinyDecrypt(
     DWORD cbPlainText = 0x00;
     BYTE bPadLength = 0x00;
     BOOL bResult = FALSE;
-    DWORD dwLastError;
+    DWORD dwLastError = ERROR_SUCCESS;
 
     if (!pCipherText || dwCipherSize == 0 || !pKey || !pIv || !ppPlainText || !pdwPlainSize)
     {
@@ -806,16 +824,20 @@ BOOL AesTinyDecrypt(
         goto _END_OF_FUNCTION;
     }
 
+    *ppPlainText = NULL;
+    *pdwPlainSize = 0;
+
     // El tamaño del texto cifrado debe ser un multiplo no nulo de AES_BLOCK_SIZE (16).
     if (dwCipherSize % AES_BLOCK_SIZE != 0)
     {
+        SetLastError(ERROR_INVALID_DATA);
         goto _END_OF_FUNCTION;
     }
 
     pbPlainText = (PBYTE)HeapAlloc(GetProcessHeap(), 0, dwCipherSize);
     if (!pbPlainText)
     {
-        dwLastError = GetLastError();
+        dwLastError = (GetLastError() != ERROR_SUCCESS) ? GetLastError() : ERROR_INVALID_DATA;
         FAIL_AND_EXIT_WIN32("HeapAlloc", &dwLastError);
     }
 
@@ -828,6 +850,7 @@ BOOL AesTinyDecrypt(
     bPadLength = pbPlainText[dwCipherSize - 1];
     if (bPadLength == 0 || bPadLength > AES_BLOCK_SIZE)
     {
+        SetLastError(ERROR_INVALID_DATA);
         goto _END_OF_FUNCTION;
     }
 
@@ -837,6 +860,7 @@ BOOL AesTinyDecrypt(
         {
             // Limpiar el texto plano descifrado antes de liberar el buffer para no dejar datos sensibles en memoria.
             SecureZeroMemory(pbPlainText, dwCipherSize);
+            SetLastError(ERROR_INVALID_DATA);
             goto _END_OF_FUNCTION;
         }
     }
@@ -855,8 +879,272 @@ _END_OF_FUNCTION:
 
     if (pbPlainText && !bResult)
     {
+        SecureZeroMemory(pbPlainText, cbPlainText);
         HeapFree(GetProcessHeap(), 0, pbPlainText);
     }
 
+    return bResult;
+}
+
+//__________________________________________________________________________________________________________________________________
+//----------------------------------------------------------------------------------------------------------------------------------
+// [+] Cifrado ARX (Add-Rotate-XOR): Familia basada en tres operaciones sobre palabras:
+//       - Suma modular (mod 2^n)  : no linealidad
+//       - Rotación de bits        : difusión
+//       - XOR                     : mezcla lineal
+//
+//     Sin S-boxes ni tablas — código compacto, rápido en software, tiempo constante en la mayoría de CPU.
+//     Ejemplos: ChaCha20, Salsa20, Speck.
+//----------------------------------------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------
+
+//__________________________________________________________________________________________________________________________________
+//----------------------------------------------------------------------------------------------------------------------------------
+// [+] Cifrado ARX - ChaCha20: Cifrado de flujo sin S-box ni dependencias en la IAT
+//----------------------------------------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------
+
+#define CHACHA_ROTL32(x, n) (((x) << (n)) | ((x) >> (32 - (n))))
+
+#define CHACHA_QR(a, b, c, d) do { \
+    (a) += (b); (d) ^= (a); (d) = CHACHA_ROTL32((d), 16); \
+    (c) += (d); (b) ^= (c); (b) = CHACHA_ROTL32((b), 12); \
+    (a) += (b); (d) ^= (a); (d) = CHACHA_ROTL32((d),  8); \
+    (c) += (d); (b) ^= (c); (b) = CHACHA_ROTL32((b),  7); \
+} while (0)
+
+static DWORD LoadLe32(_In_reads_bytes_(4) const BYTE* pByte)
+{
+    return ((DWORD)pByte[0]) |
+        ((DWORD)pByte[1] << 8) |
+        ((DWORD)pByte[2] << 16) |
+        ((DWORD)pByte[3] << 24);
+}
+
+static VOID StoreLe32(_Out_writes_bytes_(4) BYTE* pByte, _In_ DWORD v)
+{
+    pByte[0] = (BYTE)(v & 0xFF);
+    pByte[1] = (BYTE)((v >> 8) & 0xFF);
+    pByte[2] = (BYTE)((v >> 16) & 0xFF);
+    pByte[3] = (BYTE)((v >> 24) & 0xFF);
+}
+
+static VOID ChaCha20Block(
+    _In_reads_(16) const DWORD state[16],
+    _Out_writes_bytes_(64) BYTE outBlock[64]
+)
+{
+    DWORD x[16];
+    for (DWORD i = 0; i < 16; i++)
+    {
+        x[i] = state[i];
+    }
+
+    for (DWORD round = 0; round < 10; round++)
+    {
+        // Columnas
+        CHACHA_QR(x[0], x[4], x[8], x[12]);
+        CHACHA_QR(x[1], x[5], x[9], x[13]);
+        CHACHA_QR(x[2], x[6], x[10], x[14]);
+        CHACHA_QR(x[3], x[7], x[11], x[15]);
+        // Diagonales
+        CHACHA_QR(x[0], x[5], x[10], x[15]);
+        CHACHA_QR(x[1], x[6], x[11], x[12]);
+        CHACHA_QR(x[2], x[7], x[8], x[13]);
+        CHACHA_QR(x[3], x[4], x[9], x[14]);
+    }
+
+    for (DWORD i = 0; i < 16; i++)
+    {
+        StoreLe32(outBlock + (i * 4), x[i] + state[i]);
+    }
+
+    SecureZeroMemory(x, sizeof(x));
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------
+// [i] ChaCha20CryptInPlace: Cifra o descifra un buffer in-place con clave de 32 bytes y nonce de 12 bytes.
+//                           Sin tablas de busqueda ni imports criptograficos.
+//----------------------------------------------------------------------------------------------------------------------------------
+BOOL ChaCha20CryptInPlace(
+    _Inout_updates_bytes_(szBuffer) PBYTE pBuffer,
+    _In_ SIZE_T szBuffer,
+    _In_reads_bytes_(32) const BYTE* pKey32,
+    _In_reads_bytes_(12) const BYTE* pNonce12,
+    _In_ DWORD dwCounter
+)
+{
+    BOOL bResult = FALSE;
+    DWORD state[16] = { 0 };
+    BYTE keystream[64] = { 0 };
+    SIZE_T offset = 0;
+
+    if (!pBuffer || !pKey32 || !pNonce12 || szBuffer == 0)
+    {
+        SetLastError(ERROR_INVALID_PARAMETER);
+        goto _END_OF_FUNCTION;
+    }
+
+    // Constante "expand 32-byte k" construida en pila para evitar cadenas literales obvias
+    state[0] = 0x61707865;
+    state[1] = 0x3320646e;
+    state[2] = 0x79622d32;
+    state[3] = 0x6b206574;
+
+    for (DWORD i = 0; i < 8; i++)
+    {
+        state[4 + i] = LoadLe32(pKey32 + (i * 4));
+    }
+
+    state[12] = dwCounter;
+    state[13] = LoadLe32(pNonce12 + 0);
+    state[14] = LoadLe32(pNonce12 + 4);
+    state[15] = LoadLe32(pNonce12 + 8);
+
+    while (offset < szBuffer)
+    {
+        ChaCha20Block(state, keystream);
+        SIZE_T chunk = szBuffer - offset;
+        if (chunk > sizeof(keystream))
+        {
+            chunk = sizeof(keystream);
+        }
+
+        for (SIZE_T i = 0; i < chunk; i++)
+        {
+            pBuffer[offset + i] ^= keystream[i];
+        }
+
+        offset += chunk;
+        state[12]++;
+    }
+
+    bResult = TRUE;
+
+_END_OF_FUNCTION:
+    SecureZeroMemory(state, sizeof(state));
+    SecureZeroMemory(keystream, sizeof(keystream));
+    return bResult;
+}
+
+//__________________________________________________________________________________________________________________________________
+//----------------------------------------------------------------------------------------------------------------------------------
+// [+] Derivacion y capas: KDF ARX en memoria + envoltura por capas (ChaCha20 + XOR rodante)
+//----------------------------------------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------
+
+//----------------------------------------------------------------------------------------------------------------------------------
+// [i] DeriveSessionKey32: Deriva una clave de 32 bytes en memoria a partir de semilla, contexto y rondas.
+//                        Util para evitar claves estaticas en claro (no sustituye a un KDF criptografico estandar).
+//----------------------------------------------------------------------------------------------------------------------------------
+BOOL DeriveSessionKey32(
+    _In_reads_bytes_(szSeed) const BYTE* pSeed,
+    _In_ SIZE_T szSeed,
+    _In_reads_bytes_(szContext) const BYTE* pContext,
+    _In_ SIZE_T szContext,
+    _In_ DWORD dwRounds,
+    _Out_writes_bytes_(32) PBYTE pOutKey32
+)
+{
+    BOOL bResult = FALSE;
+    DWORD state[16] = { 0 };
+    BYTE block[64] = { 0 };
+
+    if (!pSeed || szSeed == 0 || !pOutKey32 || dwRounds == 0)
+    {
+        SetLastError(ERROR_INVALID_PARAMETER);
+        goto _END_OF_FUNCTION;
+    }
+
+    state[0] = 0x61707865;
+    state[1] = 0x3320646e;
+    state[2] = 0x79622d32;
+    state[3] = 0x6b206574;
+
+    for (SIZE_T i = 0; i < szSeed; i++)
+    {
+        DWORD idx = (DWORD)(4 + (i % 12));
+        state[idx] = CHACHA_ROTL32(state[idx] ^ pSeed[i], (DWORD)((i % 24) + 1)) + 0x9E3779B9u;
+    }
+
+    if (pContext && szContext > 0)
+    {
+        for (SIZE_T i = 0; i < szContext; i++)
+        {
+            DWORD idx = (DWORD)(4 + (i % 12));
+            state[idx] ^= ((DWORD)pContext[i] << ((i % 4) * 8));
+        }
+    }
+
+    for (DWORD r = 0; r < dwRounds; r++)
+    {
+        state[12] ^= r;
+        ChaCha20Block(state, block);
+        for (DWORD i = 0; i < 16; i++)
+        {
+            state[i] ^= LoadLe32(block + (i * 4));
+        }
+    }
+
+    ChaCha20Block(state, block);
+    memcpy(pOutKey32, block, 32);
+    bResult = TRUE;
+
+_END_OF_FUNCTION:
+    SecureZeroMemory(state, sizeof(state));
+    SecureZeroMemory(block, sizeof(block));
+    return bResult;
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------
+// [i] LayeredTransformInPlace: Aplica o revierte una capa didactica (ChaCha20 + XOR rodante).
+//                              IMPORTANTE: Para revertir exacto, el orden de llamadas debe invertirse:
+//                              - Cifrar:   ChaCha20CryptInPlace -> XorRollingByInputKey
+//                              - Descifrar: XorRollingByInputKey -> ChaCha20CryptInPlace
+//----------------------------------------------------------------------------------------------------------------------------------
+BOOL LayeredTransformInPlace(
+    _In_ BOOL bEncrypt,
+    _Inout_updates_bytes_(szBuffer) PBYTE pBuffer,
+    _In_ SIZE_T szBuffer,
+    _In_reads_bytes_(32) const BYTE* pKey32,
+    _In_reads_bytes_(12) const BYTE* pNonce12,
+    _In_reads_bytes_(szXorKey) const BYTE* pXorKey,
+    _In_ SIZE_T szXorKey
+)
+{
+    BOOL bResult = FALSE;
+
+    if (!pBuffer || !pKey32 || !pNonce12 || !pXorKey || szBuffer == 0 || szXorKey == 0)
+    {
+        SetLastError(ERROR_INVALID_PARAMETER);
+        goto _END_OF_FUNCTION;
+    }
+
+    if (bEncrypt)
+    {
+        if (!ChaCha20CryptInPlace(pBuffer, szBuffer, pKey32, pNonce12, 1))
+        {
+            goto _END_OF_FUNCTION;
+        }
+        if (!XorRollingByInputKey(pBuffer, szBuffer, pXorKey, szXorKey))
+        {
+            goto _END_OF_FUNCTION;
+        }
+    }
+    else
+    {
+        if (!XorRollingByInputKey(pBuffer, szBuffer, pXorKey, szXorKey))
+        {
+            goto _END_OF_FUNCTION;
+        }
+        if (!ChaCha20CryptInPlace(pBuffer, szBuffer, pKey32, pNonce12, 1))
+        {
+            goto _END_OF_FUNCTION;
+        }
+    }
+
+    bResult = TRUE;
+
+_END_OF_FUNCTION:
     return bResult;
 }
