@@ -135,6 +135,7 @@ BOOL ExtractPayloadCopyFromResource(
 _END_OF_FUNCTION:
     if (!bResult)
     {
+        SecureZeroMemory(pHeapCopy, dwSize);
         if (pHeapCopy != NULL)
         {
             HeapFree(GetProcessHeap(), 0, pHeapCopy);

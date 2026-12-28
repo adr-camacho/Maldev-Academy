@@ -202,7 +202,7 @@ BOOL Rc4Init(
 
     for (i = 0; i < ARRAY_COUNT(pRc4Context->permutations); i++)
     {
-        pRc4Context->permutations[i] = i;
+        pRc4Context->permutations[i] = (BYTE)i;
     }
 
     for (i = 0, j = 0; i < ARRAY_COUNT(pRc4Context->permutations); i++)

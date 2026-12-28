@@ -137,7 +137,7 @@ BOOL PadBufferPkcs7(
     PBYTE pbPaddedBuffer = NULL;
     DWORD cbPaddedBuffer = 0x00;
     DWORD dwPadLength = 0x00;
-    DWORD dwLastError;
+    DWORD dwLastError = ERROR_SUCCESS;
     BOOL bResult = FALSE;
 
     if (!pInputBuffer || dwInputSize == 0 || dwBlockSize == 0 || !ppPaddedBuffer || !pdwPaddedSize)
@@ -145,6 +145,9 @@ BOOL PadBufferPkcs7(
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
     }
+
+    *ppPaddedBuffer = NULL;
+    *pdwPaddedSize = 0;
 
     // La longitud de relleno se calcula restando el residuo de dwInputSize % dwBlockSize del tamaño de bloque indicado.
     // Cuando el tamaño de entrada ya es multiplo del tamaño de bloque, el residuo es 0 y dwPadLength iguala a dwBlockSize,
@@ -172,6 +175,7 @@ BOOL PadBufferPkcs7(
 _END_OF_FUNCTION:
     if (pbPaddedBuffer && !bResult)
     {
+        SecureZeroMemory(pbPaddedBuffer, dwPadLength);
         HeapFree(GetProcessHeap(), 0, pbPaddedBuffer);
     }
 
@@ -197,10 +201,10 @@ _END_OF_FUNCTION:
 BOOL GenerateIpFormat(
     _In_ PBYTE pBytes,
     _In_ DWORD dwIpFormat,
-    _Out_ CHAR** pszIp
+    _Out_ PCHAR* pszIp
 )
 {
-    DWORD dwError;
+    DWORD dwError = ERROR_SUCCESS;
     BOOL bResult = FALSE;
 
     if (!pBytes || (dwIpFormat != IPV4_BYTES_COUNT && dwIpFormat != IPV6_HEX_BYTES_COUNT) || !pszIp)
@@ -208,6 +212,8 @@ BOOL GenerateIpFormat(
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
     }
+
+    *pszIp = 0x00;
 
     if (dwIpFormat == IPV4_BYTES_COUNT)
     {

@@ -11,9 +11,9 @@
 VOID RunTests()
 {
 	HMODULE hHelpers = NULL;
-	DWORD dwLastError;
+	DWORD dwLastError = ERROR_SUCCESS;
 
-	hHelpers = LoadLibraryA("Helpers.Dll");
+	hHelpers = LoadLibraryA("Helpers.dll");
 	if (!hHelpers)
 	{
 		dwLastError = GetLastError();
