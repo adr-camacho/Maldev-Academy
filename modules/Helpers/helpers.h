@@ -40,5 +40,5 @@ BOOL GenerateIpFormat(
 typedef BOOL(WINAPI* PFN_GENERATEIPFORMAT)(
 	_In_ PBYTE pBytes,
 	_In_ DWORD dwIpFormat,
-	_Out_ CHAR** pszIp
+	_Out_ PCHAR* pszIp
 );

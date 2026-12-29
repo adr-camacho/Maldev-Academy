@@ -53,7 +53,7 @@ y un ejecutable de orquestacion.
 | `Payloads` | Extraccion de payloads embebidos como recursos | `GetPayloadFromResource`, `ExtractPayloadCopyFromResource` |
 | `Tokens` | Manipulacion de tokens de acceso y privilegios | `EnableProcessPrivilege` |
 | `Process` | Enumeracion y manipulacion de procesos | En desarrollo |
-| `APIHocking` | Hooking de APIs | En desarrollo |
+| `APIHooking` | Hooking de APIs | En desarrollo |
 | `Threads` | Operaciones sobre hilos | En desarrollo |
 | `Syscalls` | Invocacion directa de syscalls | En desarrollo |
 
@@ -72,7 +72,7 @@ carga dinamicamente via `LoadLibrary` + `GetProcAddress`.
 | `TestMemory` | Memory | Placeholder |
 | `TestObfuscation` | Obfuscation | Placeholder |
 | `TestProcess` | Process | Placeholder |
-| `TestAPIHocking` | APIHocking | Placeholder |
+| `TestAPIHooking` | APIHooking | Placeholder |
 | `TestThreads` | Threads | Placeholder |
 | `TestSyscalls` | Syscalls | Placeholder |
 

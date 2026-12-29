@@ -53,7 +53,15 @@ VOID RunTests()
 		goto _CLEANUP;
 	}
 
-
+	if (enableProcessPrivilege(GetCurrentProcess(), SE_DEBUG_NAME))
+	{
+		printf("[+] EnableProcessPrivilege: OK - SeDebugPrivilege habilitado\n");
+	}
+	else
+	{
+		dwLastError = GetLastError();
+		printf("[-] EnableProcessPrivilege: FAIL - Error: %lu\n", dwLastError);
+	}
 
 _CLEANUP:
 	if (hTokens)   FreeLibrary(hTokens);

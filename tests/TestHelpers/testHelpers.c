@@ -2,6 +2,10 @@
 #include <Windows.h>
 #include "helpers.h"
 
+#define TEST_BLOCK_SIZE		16
+#define IPV4_STRING_SIZE	16
+#define IPV6_STRING_SIZE	40
+
 //__________________________________________________________________________________________________________________________________
 //----------------------------------------------------------------------------------------------------------------------------------
 // [+] TestHelpers: Proyecto DLL para testear las funciones exportadas del modulo Helpers de forma aislada.
@@ -13,7 +17,19 @@ VOID RunTests()
 	HMODULE hHelpers = NULL;
 	PFN_PRINTERRORWIN32 printErrorWin32 = NULL;
 	PFN_DUMPHEXDATA dumpHexData = NULL;
+	PFN_PADBUFFERPKCS7 padBufferPkcs7 = NULL;
+	PFN_GENERATEIPFORMAT generateIpFormat = NULL;
 	DWORD dwLastError = ERROR_SUCCESS;
+	BYTE bTestBuffer[] = {
+	0x4D, 0x41, 0x4C, 0x44, 0x45, 0x56,  // "MALDEV"
+	0x00, 0xFF, 0x0A, 0x0D, 0x41, 0x42,
+	0xDE, 0xAD, 0xBE, 0xEF
+	};
+	PBYTE pPaddedBuffer = NULL;
+	DWORD dwPaddedSize = 0;
+	CHAR* pszIp = NULL;
+	BYTE bIpBytes[] = { 192, 168, 1, 10 };
+
 
 	hHelpers = LoadLibraryA("Helpers.dll");
 	if (!hHelpers)
@@ -35,6 +51,9 @@ VOID RunTests()
 		goto _CLEANUP;
 	}
 
+	printErrorWin32(dwLastError);
+	printf("[+] PrintErrorWin32: OK\n");
+
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] DumpHexData: Testeo de la funcion DumpHexData.
 //----------------------------------------------------------------------------------------------------------------------------------
@@ -46,11 +65,78 @@ VOID RunTests()
 		goto _CLEANUP;
 	}
 
+	dumpHexData(bTestBuffer, sizeof(bTestBuffer));
+	printf("[+] DumpHexData: OK\n");
+
+//----------------------------------------------------------------------------------------------------------------------------------
+// [i] PadBufferPkcs7: Testeo de la funcion PadBufferPkcs7.
+//----------------------------------------------------------------------------------------------------------------------------------
+	padBufferPkcs7 = (PFN_PADBUFFERPKCS7)GetProcAddress(hHelpers, "PadBufferPkcs7");
+	if (!padBufferPkcs7)
+	{
+		dwLastError = GetLastError();
+		printErrorWin32(dwLastError);
+		goto _CLEANUP;
+	}
+
+	if (padBufferPkcs7(bTestBuffer, sizeof(bTestBuffer), 16, &pPaddedBuffer, &dwPaddedSize))
+	{
+		printf("[+] PadBufferPkcs7: OK - Input: %lu bytes, Padded: %lu bytes\n", (DWORD)sizeof(bTestBuffer), dwPaddedSize);
+		dumpHexData(pPaddedBuffer, dwPaddedSize);
+	}
+	else
+	{
+		printf("[-] PadBufferPkcs7: FAIL\n");
+	}
+
+//----------------------------------------------------------------------------------------------------------------------------------
+// [i] GenerateIpFormat: Testeo de la funcion GenerateIpFormat.
+//----------------------------------------------------------------------------------------------------------------------------------
+	generateIpFormat = (PFN_GENERATEIPFORMAT)GetProcAddress(hHelpers, "GenerateIpFormat");
+	if (!generateIpFormat)
+	{
+		dwLastError = GetLastError();
+		printErrorWin32(dwLastError);
+		goto _CLEANUP;
+	}
+
+	if (generateIpFormat(bIpBytes, IPV4_STRING_SIZE, &pszIp))
+	{
+		printf("[+] GenerateIpFormat - IPV4: OK - IP: %s\n", pszIp);
+	}
+	else
+	{
+		printf("[-] GenerateIpFormat: FAIL\n");
+	}
+
+	if (pszIp)
+	{
+		HeapFree(GetProcessHeap(), 0, pszIp);
+		pszIp = NULL;
+	}
+
+	if (generateIpFormat(bIpBytes, IPV6_STRING_SIZE, &pszIp))
+	{
+		printf("[+] GenerateIpFormat - IPV6: OK - IP: %s\n", pszIp);
+	}
+	else
+	{
+		printf("[-] GenerateIpFormat: FAIL\n");
+	}
 
 _CLEANUP:
 	if (hHelpers)
 	{
 		FreeLibrary(hHelpers);
+	}
+	if (pPaddedBuffer)
+	{
+		SecureZeroMemory(pPaddedBuffer, dwPaddedSize);
+		HeapFree(GetProcessHeap(), 0, pPaddedBuffer);
+	}
+	if (pszIp)
+	{
+		HeapFree(GetProcessHeap(), 0, pszIp);
 	}
 
 	return;
