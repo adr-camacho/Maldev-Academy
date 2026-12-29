@@ -83,7 +83,7 @@ BOOL EnableProcessPrivilege(
     dwError = GetLastError();
     if (dwError == ERROR_NOT_ALL_ASSIGNED)
     {
-        FAIL_AND_EXIT_WIN32("[-] El privilegio solicitado no esta presente en el Token\n", &dwError);
+        FAIL_AND_EXIT_WIN32("AdjustTokenPrivileges (NOT_ALL_ASSIGNED)", &dwError);
     }
 
     if (dwError != ERROR_SUCCESS)

@@ -9,6 +9,6 @@
 
 VOID RunTests()
 {
-    printf("[*] Test placeholder\n");
+    printf("\n********************************\n**** TestObfuscation - Suite ****\n********************************\n");
     return;
 }

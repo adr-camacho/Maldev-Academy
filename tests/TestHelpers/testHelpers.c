@@ -11,6 +11,8 @@
 VOID RunTests()
 {
 	HMODULE hHelpers = NULL;
+	PFN_PRINTERRORWIN32 printErrorWin32 = NULL;
+	PFN_DUMPHEXDATA dumpHexData = NULL;
 	DWORD dwLastError = ERROR_SUCCESS;
 
 	hHelpers = LoadLibraryA("Helpers.dll");
@@ -20,10 +22,12 @@ VOID RunTests()
 		printf("[-] Error al cargar la libreria Helpers: %lu\n", dwLastError);
 		goto _CLEANUP;
 	}
+
+	printf("\n********************************\n**** TestHelpers - Suite ****\n********************************\n");
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] PrintErrorWin32: Testeo de la funcion PrintErrorWin32.
 //----------------------------------------------------------------------------------------------------------------------------------
-	PFN_PRINTERRORWIN32 printErrorWin32 = (PFN_PRINTERRORWIN32)GetProcAddress(hHelpers, "PrintErrorWin32");
+	printErrorWin32 = (PFN_PRINTERRORWIN32)GetProcAddress(hHelpers, "PrintErrorWin32");
 	if (!printErrorWin32)
 	{
 		dwLastError = GetLastError();
@@ -34,7 +38,7 @@ VOID RunTests()
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] DumpHexData: Testeo de la funcion DumpHexData.
 //----------------------------------------------------------------------------------------------------------------------------------
-	PFN_DUMPHEXDATA dumpHexData = (PFN_DUMPHEXDATA)GetProcAddress(hHelpers, "DumpHexData");
+	dumpHexData = (PFN_DUMPHEXDATA)GetProcAddress(hHelpers, "DumpHexData");
 	if (!dumpHexData)
 	{
 		dwLastError = GetLastError();

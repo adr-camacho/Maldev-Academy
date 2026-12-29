@@ -18,7 +18,7 @@
     <ClCompile Include="testObfuscation.c">
       <Filter>Archivos de origen</Filter>
     </ClCompile>
-    <ClCompile Include="dllMain.c">
+    <ClCompile Include="dllmain.c">
       <Filter>Archivos de origen</Filter>
     </ClCompile>
   </ItemGroup>

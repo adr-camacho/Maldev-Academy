@@ -25,7 +25,7 @@ VOID RunTests()
 		goto _CLEANUP;
 	}
 
-	printErrorWin32 = GetProcAddress(hHelpers, "PrintErrorWin32");
+	printErrorWin32 = (PFN_PRINTERRORWIN32)GetProcAddress(hHelpers, "PrintErrorWin32");
 	if (!printErrorWin32) 
 	{
 		dwLastError = GetLastError();
@@ -41,15 +41,16 @@ VOID RunTests()
 		goto _CLEANUP;
 	}
 
+	printf("\n********************************\n**** TestTokens - Suite ****\n********************************\n");
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] EnableProcessPrivilege: Testeo de la funcion EnableProcessPrivilege.
 //----------------------------------------------------------------------------------------------------------------------------------
-	enableProcessPrivilege = GetProcAddress(hTokens, "EnableProcessPrivilege");
+	enableProcessPrivilege = (PFN_ENABLEPROCESSPRIVILEGE)GetProcAddress(hTokens, "EnableProcessPrivilege");
 	if (!enableProcessPrivilege)
 	{
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
-		return 1;
+		goto _CLEANUP;
 	}
 
 

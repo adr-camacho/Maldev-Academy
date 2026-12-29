@@ -9,6 +9,6 @@
 
 VOID RunTests()
 {
-    printf("[*] Test placeholder\n");
+    printf("\n********************************\n**** TestSyscalls - Suite ****\n********************************\n");
     return;
 }

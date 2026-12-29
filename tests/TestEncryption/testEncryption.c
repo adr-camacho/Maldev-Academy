@@ -67,10 +67,11 @@ VOID RunTests()
 	BYTE bXorInputKey[] = { 0xAA, 0xBB, 0xCC, 0xDD };
 	BYTE xorBuffer[sizeof(pSecretTextXor)];
 
+	printf("\n********************************\n**** TestEncryption - Suite ****\n********************************\n");
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] XorByOneKey: Testeo de la funcion XorByOneKey.
 //----------------------------------------------------------------------------------------------------------------------------------
-	xorByOneKey = GetProcAddress(hEncryption, "XorByOneKey");
+	xorByOneKey = (PFN_XORBYONEKEY)GetProcAddress(hEncryption, "XorByOneKey");
 	if (!xorByOneKey) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
@@ -95,7 +96,7 @@ VOID RunTests()
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] XorByIndexKey: Testeo de la funcion XorByIndexKey.
 //----------------------------------------------------------------------------------------------------------------------------------
-	xorByIndexKey = GetProcAddress(hEncryption, "XorByIndexKey");
+	xorByIndexKey = (PFN_XORBYINDEXKEY)GetProcAddress(hEncryption, "XorByIndexKey");
 	if (!xorByIndexKey) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
@@ -120,7 +121,7 @@ VOID RunTests()
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] XorByInputKey: Testeo de la funcion XorByInputKey.
 //----------------------------------------------------------------------------------------------------------------------------------
-	xorByInputKey = GetProcAddress(hEncryption, "XorByInputKey");
+	xorByInputKey = (PFN_XORBYINPUTKEY)GetProcAddress(hEncryption, "XorByInputKey");
 	if (!xorByInputKey) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
@@ -145,7 +146,7 @@ VOID RunTests()
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] XorRollingByInputKey: Testeo de la funcion XorRollingByInputKey.
 //----------------------------------------------------------------------------------------------------------------------------------
-	xorRollingByInputKey = GetProcAddress(hEncryption, "XorRollingByInputKey");
+	xorRollingByInputKey = (PFN_XORROLLINGBYINPUTKEY)GetProcAddress(hEncryption, "XorRollingByInputKey");
 	if (!xorRollingByInputKey) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
@@ -182,14 +183,14 @@ VOID RunTests()
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] Rc4Init - Rc4Cipher: Testeo de las funciones Rc4Init/Rc4Cipher.
 //----------------------------------------------------------------------------------------------------------------------------------
-	rc4Init = GetProcAddress(hEncryption, "Rc4Init");
+	rc4Init = (PFN_RC4INIT)GetProcAddress(hEncryption, "Rc4Init");
 	if (!rc4Init) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
 		goto _CLEANUP;
 	}
 
-	rc4Cipher = GetProcAddress(hEncryption, "Rc4Cipher");
+	rc4Cipher = (PFN_RC4CIPHER)GetProcAddress(hEncryption, "Rc4Cipher");
 	if (!rc4Cipher) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);
@@ -236,7 +237,7 @@ VOID RunTests()
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] Rc4ViaSystemFunction032: Testeo de la funcion Rc4ViaSystemFunction032.
 //----------------------------------------------------------------------------------------------------------------------------------
-	rc4ViaSystemFunction032 = GetProcAddress(hEncryption, "Rc4ViaSystemFunction032");
+	rc4ViaSystemFunction032 = (PFN_RC4VIASYSTEMFUNCTION032)GetProcAddress(hEncryption, "Rc4ViaSystemFunction032");
 	if (!rc4ViaSystemFunction032) {
 		dwLastError = GetLastError();
 		printErrorWin32(dwLastError);

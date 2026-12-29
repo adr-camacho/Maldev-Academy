@@ -1,0 +1,3 @@
+#include "resource.h"
+
+IDR_TEST_PAYLOAD RCDATA "test_payload.txt"
