@@ -2,9 +2,9 @@
 #include <Windows.h>
 #include "helpers.h"
 
-#define TEST_BLOCK_SIZE		16
-#define IPV4_STRING_SIZE	16
-#define IPV6_STRING_SIZE	40
+#define TEST_AES_BLOCK_SIZE			16
+#define TEST_IPV4_BLOCK_SIZE		4
+#define TEST_IPV6_BLOCK_SIZE		16
 
 //__________________________________________________________________________________________________________________________________
 //----------------------------------------------------------------------------------------------------------------------------------
@@ -79,7 +79,26 @@ VOID RunTests()
 		goto _CLEANUP;
 	}
 
-	if (padBufferPkcs7(bTestBuffer, sizeof(bTestBuffer), 16, &pPaddedBuffer, &dwPaddedSize))
+	if (padBufferPkcs7(bTestBuffer, sizeof(bTestBuffer), TEST_AES_BLOCK_SIZE, &pPaddedBuffer, &dwPaddedSize))
+	{
+		printf("[+] PadBufferPkcs7: OK - Input: %lu bytes, Padded: %lu bytes\n", (DWORD)sizeof(bTestBuffer), dwPaddedSize);
+		dumpHexData(pPaddedBuffer, dwPaddedSize);
+	}
+	else
+	{
+		printf("[-] PadBufferPkcs7: FAIL\n");
+	}
+
+	// liberar el buffer pPaddedBuffer para evitar Memory leak"
+	if (pPaddedBuffer)
+	{
+		SecureZeroMemory(pPaddedBuffer, dwPaddedSize);
+		HeapFree(GetProcessHeap(), 0, pPaddedBuffer);
+		pPaddedBuffer = NULL;
+		dwPaddedSize = 0;
+	}
+
+	if (padBufferPkcs7(bTestBuffer, sizeof(bTestBuffer), TEST_IPV4_BLOCK_SIZE, &pPaddedBuffer, &dwPaddedSize))
 	{
 		printf("[+] PadBufferPkcs7: OK - Input: %lu bytes, Padded: %lu bytes\n", (DWORD)sizeof(bTestBuffer), dwPaddedSize);
 		dumpHexData(pPaddedBuffer, dwPaddedSize);
@@ -100,7 +119,7 @@ VOID RunTests()
 		goto _CLEANUP;
 	}
 
-	if (generateIpFormat(bIpBytes, IPV4_STRING_SIZE, &pszIp))
+	if (generateIpFormat(bIpBytes, TEST_IPV4_BLOCK_SIZE, &pszIp))
 	{
 		printf("[+] GenerateIpFormat - IPV4: OK - IP: %s\n", pszIp);
 	}
@@ -109,13 +128,14 @@ VOID RunTests()
 		printf("[-] GenerateIpFormat: FAIL\n");
 	}
 
+	// liberar el buffer pszIp para evitar Memory leak"
 	if (pszIp)
 	{
 		HeapFree(GetProcessHeap(), 0, pszIp);
 		pszIp = NULL;
 	}
 
-	if (generateIpFormat(bIpBytes, IPV6_STRING_SIZE, &pszIp))
+	if (generateIpFormat(bIpBytes, TEST_IPV6_BLOCK_SIZE, &pszIp))
 	{
 		printf("[+] GenerateIpFormat - IPV6: OK - IP: %s\n", pszIp);
 	}

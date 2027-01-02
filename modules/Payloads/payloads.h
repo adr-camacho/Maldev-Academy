@@ -1,28 +1,28 @@
 #pragma once
 #include <Windows.h>
 
-BOOL GetPayloadFromResource(
+BOOL LoadResourceData(
     _In_opt_ HMODULE hModule,
     _In_ DWORD dwRscId,
-    _Outptr_ PVOID* ppPayloadData,
-    _Out_ PDWORD pdwPayloadSize
-    );
-typedef BOOL(WINAPI* PFN_GETPAYLOADFROMRESOURCE)(
+    _Outptr_ PVOID* ppBufferData,
+    _Out_ PSIZE_T pcbBuffer
+);
+typedef BOOL(WINAPI* PFN_LOADRESOURCEDATA)(
     _In_opt_ HMODULE hModule,
     _In_ DWORD dwRscId,
-    _Outptr_ PVOID* ppPayloadData,
-    _Out_ PDWORD pdwPayloadSize
+    _Outptr_ PVOID* ppBufferData,
+    _Out_ PSIZE_T pcbBuffer
     );
 
-BOOL ExtractPayloadCopyFromResource(
+BOOL CopyResourceData(
     _In_opt_ HMODULE hModule,
     _In_ DWORD dwRscId,
     _Outptr_ PVOID* ppBufferCopy,
-    _Out_ PDWORD pdwPayloadSize
-    );
-typedef BOOL(WINAPI* PFN_EXTRACTPAYLOADCOPYFROMRESOURCE)(
+    _Out_ PSIZE_T pcbBuffer
+);
+typedef BOOL(WINAPI* PFN_COPYRESOURCEDATA)(
     _In_opt_ HMODULE hModule,
     _In_ DWORD dwRscId,
     _Outptr_ PVOID* ppBufferCopy,
-    _Out_ PDWORD pdwPayloadSize
+    _Out_ PSIZE_T pcbBuffer
     );

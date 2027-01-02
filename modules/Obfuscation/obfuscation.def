@@ -1,1 +1,4 @@
 LIBRARY Obfuscation
+
+EXPORTS
+GenerateIp		@1

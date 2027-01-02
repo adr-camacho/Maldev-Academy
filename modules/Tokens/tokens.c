@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include "CommonMacros.h"
 
-typedef VOID(WINAPI* PFN_PRINTERRORWIN32)(_In_ DWORD dwErrorCode);
+typedef VOID(WINAPI* PFN_PRINTERRORWIN32)(_In_ DWORD dwError);
 
 //__________________________________________________________________________________________________________________________________
 //----------------------------------------------------------------------------------------------------------------------------------
@@ -13,9 +13,11 @@ typedef VOID(WINAPI* PFN_PRINTERRORWIN32)(_In_ DWORD dwErrorCode);
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] EnableProcessPrivilege: Habilita un privilegio concreto en el token de acceso primario
 //                             del proceso indicado (por ejemplo, SeDebugPrivilege).
+// 
 //                             Requiere los siguientes parametros:
 //                                  - hProcess: handle a un proceso abierto con permisos suficientes.
 //                                  - lpcwNamePrivilege: nombre del privilegio en cadena Unicode (LPCWSTR).
+// 
 //                             Devuelve TRUE si el privilegio quedo asignado y habilitado; FALSE en caso contrario.
 //----------------------------------------------------------------------------------------------------------------------------------
 BOOL EnableProcessPrivilege(
@@ -34,7 +36,7 @@ BOOL EnableProcessPrivilege(
     if (!hProcess || !lpcwNamePrivilege)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
-        return FALSE;
+        goto _END_OF_FUNCTION;
     }
 
     hHelpers = LoadLibraryA("Helpers.dll");
@@ -48,18 +50,21 @@ BOOL EnableProcessPrivilege(
     pfnPrintErrorWin32 = (PFN_PRINTERRORWIN32)GetProcAddress(hHelpers, "PrintErrorWin32");
     if (pfnPrintErrorWin32 == NULL)
     {
-        FAIL_AND_EXIT_WIN32("pfnPrintErrorWin32", &dwError);
+        dwError = GetLastError();
+        FAIL_AND_EXIT_WIN32("GetProcAddress", &dwError);
     }
 
     // 1. Abrir el token de acceso primario del proceso con permisos para consultar y ajustar privilegios
     if (!OpenProcessToken(hProcess, TOKEN_QUERY | TOKEN_ADJUST_PRIVILEGES, &hToken))
     {
+        dwError = GetLastError();
         FAIL_AND_EXIT_WIN32_PF("OpenProcessToken", &dwError, pfnPrintErrorWin32);
     }
 
     // 2. Resolver el nombre del privilegio (ej. L"SeDebugPrivilege") a su LUID local en este sistema
     if (!LookupPrivilegeValueW(NULL, lpcwNamePrivilege, &luid))
     {
+        dwError = GetLastError();
         FAIL_AND_EXIT_WIN32_PF("LookupPrivilegeValueW", &dwError, pfnPrintErrorWin32);
     }
 
@@ -75,6 +80,7 @@ BOOL EnableProcessPrivilege(
     // 4. Aplicar el cambio de privilegios sobre el token del proceso
     if (!AdjustTokenPrivileges(hToken, FALSE, &TokenPrivileges, sizeof(TOKEN_PRIVILEGES), NULL, NULL))
     {
+        dwError = GetLastError();
         FAIL_AND_EXIT_WIN32_PF("AdjustTokenPrivileges", &dwError, pfnPrintErrorWin32);
     }
 

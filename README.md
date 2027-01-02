@@ -1,7 +1,9 @@
-# Maldev Academy — Laboratorio de desarrollo
+# Maldev Academy — Laboratorio de desarrollo en C/Win32
 
-> Seguimiento personal del curso **Maldev Academy**. Codigo de laboratorio con
-> fines **formativos** y de investigacion en seguridad ofensiva.
+> Repositorio personal de laboratorio de desarrollo en **C/Win32** para
+> seguridad ofensiva. Construido sobre el curso **Maldev Academy** como base
+> de aprendizaje, con implementacion, arquitectura y decisiones de ingenieria
+> propias.
 
 ![status](https://img.shields.io/badge/estado-en%20progreso-yellow)
 ![lang](https://img.shields.io/badge/lenguaje-C-blue)
@@ -29,10 +31,11 @@ las reglas de enfrentamiento (*rules of engagement*) acordadas.
 
 ## Atribucion
 
-El diseno de los ejercicios y el material original pertenecen a
-[**Maldev Academy**](https://maldevacademy.com). Este repositorio recoge mi
-implementacion y mis notas siguiendo el curso; **no redistribuye el contenido
-de pago** (temario, videos, slides).
+El material didactico original pertenece a
+[**Maldev Academy**](https://maldevacademy.com). Este repositorio contiene mi
+propia implementacion con arquitectura, nomenclatura, patrones y funciones
+desarrolladas de forma independiente; **no redistribuye el contenido de pago**
+(temario, videos, slides).
 
 ---
 
@@ -49,10 +52,10 @@ y un ejecutable de orquestacion.
 | `Helpers` | Utilidades de diagnostico y depuracion | `PrintErrorWin32`, `DumpHexData`, `PadBufferPkcs7`, `GenerateIpFormat` |
 | `Encryption` | Cifrado de payloads (XOR, RC4, AES, ARX) | `XorByOneKey`, `XorByIndexKey`, `XorByInputKey`, `XorRollingByInputKey`, `Rc4Init`, `Rc4Cipher`, `Rc4ViaSystemFunction032`, `AesBCryptEncrypt`, `AesBCryptDecrypt`, `AesTinyEncrypt`, `AesTinyDecrypt`, `ChaCha20CryptInPlace`, `DeriveSessionKey32`, `LayeredTransformInPlace` |
 | `Obfuscation` | Ofuscacion de payloads (IPv4/IPv6, MAC, UUID) | En desarrollo |
-| `Memory` | Consulta de regiones de memoria virtual | `GetMemoryRegionInfo`, `GetMemoryInfoTargetProcess` |
-| `Payloads` | Extraccion de payloads embebidos como recursos | `GetPayloadFromResource`, `ExtractPayloadCopyFromResource` |
+| `Process` | Consulta de regiones de memoria virtual | `GetMemoryRegionInfo`, `GetMemoryInfoTargetProcess` |
+| `Payloads` | Extraccion de recursos embebidos del ejecutable | `LoadResourceData`, `CopyResourceData` |
 | `Tokens` | Manipulacion de tokens de acceso y privilegios | `EnableProcessPrivilege` |
-| `Process` | Enumeracion y manipulacion de procesos | En desarrollo |
+| `Memory` | Operaciones sobre memoria de procesos | En desarrollo |
 | `APIHooking` | Hooking de APIs | En desarrollo |
 | `Threads` | Operaciones sobre hilos | En desarrollo |
 | `Syscalls` | Invocacion directa de syscalls | En desarrollo |
@@ -96,11 +99,48 @@ Todas las funciones siguen un patron consistente:
 
 - **Valor de retorno**: `BOOL` para wrappers Win32, `NTSTATUS` para wrappers Nt/Zw.
 - **Anotaciones SAL**: `_In_`, `_Out_`, `_Inout_`, `_Outptr_`, etc.
-- **Validacion defensiva**: comprobacion de parametros al inicio.
+- **Validacion defensiva**: comprobacion de parametros al inicio con `SetLastError(ERROR_INVALID_PARAMETER)`.
+- **Preservacion de la cadena de errores**: `dwError = GetLastError()` inmediatamente tras el fallo de una API, antes de `FAIL_AND_EXIT_WIN32`.
 - **Reporte de errores**: `SetLastError` + macros `FAIL_AND_EXIT_*`.
 - **Salida unica**: flujo `goto _END_OF_FUNCTION` con limpieza de recursos.
+- **Limpieza segura**: `SecureZeroMemory` antes de `HeapFree`; `*ptr = NULL` tras liberar.
 - **Tipado de punteros a funcion**: cada prototipo tiene su `typedef PFN_*` correspondiente para carga dinamica.
 - **Exports explicitos**: cada DLL define sus exports via `.def` con ordinales.
+
+### Convenciones del repositorio
+
+| Aspecto | Convencion |
+|---------|------------|
+| Firma `.c` | Sin `WINAPI` |
+| Prototipo `.h` | Sin `WINAPI` |
+| `PFN_*` typedef `.h` | Con `WINAPI`; nombre todo en mayusculas (`PFN_LOADRESOURCEDATA`) |
+| Orden en `.h` | Prototipo antes de su `PFN_*` |
+| Tamaños de buffer | `SIZE_T` con prefijo `cb` (`cbBuffer`, `cbKey`); `DWORD` solo donde la API Win32 lo exige |
+| Punteros a NULL | `*ptr = NULL` (no `0x00`) |
+| Nomenclatura OPSEC | Nombres genericos que no delaten la intencion en analisis estatico |
+
+---
+
+## Decisiones de ingenieria propias
+
+Aunque el curso Maldev Academy proporciona la base didactica, este repositorio
+incorpora decisiones de diseno e implementacion independientes:
+
+- Migracion sistematica de `DWORD` a `SIZE_T` en tamaños de buffer para
+  coherencia semantica y portabilidad.
+- Renombrado de funciones con criterio OPSEC (p.ej. `LoadResourceData` en
+  lugar de `GetPayloadFromResource`).
+- Prefijos Hungarian Notation consistentes: `cb` (count of bytes), `p`
+  (pointer), `dw` (DWORD), `sz` (zero-terminated string).
+- Separacion estricta de `WINAPI` (solo en `PFN_*` typedefs, nunca en firmas
+  ni prototipos).
+- Preservacion de la cadena de errores (`GetLastError` capturado antes de
+  cualquier macro de salida).
+- Limpieza segura de memoria: `SecureZeroMemory` antes de `HeapFree`, con
+  `strlen + 1` para cubrir el terminador null en strings.
+- Suite de tests unitarios por modulo con orquestacion centralizada via
+  `TestRunner`.
+- Compilacion con `/W4` y `/sdl` habilitados en todos los proyectos.
 
 ---
 

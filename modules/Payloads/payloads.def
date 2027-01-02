@@ -1,5 +1,5 @@
 LIBRARY Payloads
 
 EXPORTS
-GetPayloadFromResource			@1
-ExtractPayloadCopyFromResource	@2
+LoadResourceData		@1
+CopyResourceData		@2

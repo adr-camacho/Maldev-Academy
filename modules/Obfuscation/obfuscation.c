@@ -1,4 +1,6 @@
-
+#include <Windows.h>
+#include "helpers.h"
+#include "obfuscation.h"
 
 //__________________________________________________________________________________________________________________________________
 //----------------------------------------------------------------------------------------------------------------------------------
@@ -14,6 +16,26 @@
 //----------------------------------------------------------------------------------------------------------------------------------
 //----------------------------------------------------------------------------------------------------------------------------------
 
+
+//----------------------------------------------------------------------------------------------------------------------------------
+// [i] GenerateIp: Esta funcion realiza el proceso completo de IPv4Fuscation/IPv6Fuscation e imprime las cadenas IPv4/IPv6
+//				   resultantes como una declaracion de array en C que puede copiarse en un programa de desofuscacion.
+// 
+//				   La funcion requiere los siguientes paramatros:
+//							- pBuffer: Un puntero al buffer.
+//							- cbBuffer: El tamaño del buffer, en bytes.
+//							- dwBytesPerIp: El numero de bytes curdos consumidos por cada cadena IP.
+//----------------------------------------------------------------------------------------------------------------------------------
+BOOL GenerateIp(
+	_In_ PBYTE pBuffer,
+	_In_ SIZE_T cbBuffer,
+	_In_ DWORD dwBytesPerIp
+)
+{
+	// TODO: Implementar
+	SetLastError(ERROR_CALL_NOT_IMPLEMENTED);
+	return FALSE;
+}
 
 
 

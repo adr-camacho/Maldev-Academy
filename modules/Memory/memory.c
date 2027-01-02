@@ -17,7 +17,7 @@
 //                                       la region de memoria que la contiene.
 //                          Devuelve TRUE si la consulta es correcta; FALSE en caso contrario.
 //----------------------------------------------------------------------------------------------------------------------------------
-BOOL WINAPI GetMemoryRegionInfo(
+BOOL GetMemoryRegionInfo(
     _In_opt_ LPCVOID lpcAddress,
     _Out_ PMEMORY_BASIC_INFORMATION lpMbi
 )
@@ -33,9 +33,9 @@ BOOL WINAPI GetMemoryRegionInfo(
 
     ZeroMemory(lpMbi, sizeof(*lpMbi));
 
-
     if (VirtualQuery(lpcAddress, lpMbi, sizeof(*lpMbi)) == 0)
     {
+        dwError = GetLastError();
         FAIL_AND_EXIT_WIN32("VirtualQuery", &dwError);
     }
 
@@ -59,7 +59,7 @@ _END_OF_FUNCTION:
 //                                          la region de memoria que la contiene.
 //                                 Devuelve TRUE si la consulta es correcta; FALSE en caso contrario.
 //----------------------------------------------------------------------------------------------------------------------------------
-BOOL WINAPI GetMemoryInfoTargetProcess(
+BOOL GetMemoryInfoTargetProcess(
     _In_ DWORD dwProcessId,
     _In_ DWORD dwDesiredAccess,
     _In_opt_ LPCVOID lpcRemoteAddress,
@@ -81,12 +81,14 @@ BOOL WINAPI GetMemoryInfoTargetProcess(
     hProcess = OpenProcess(dwDesiredAccess, FALSE, dwProcessId);
     if (!hProcess)
     {
+        dwError = GetLastError();
         FAIL_AND_EXIT_WIN32("OpenProcess", &dwError);
     }
 
     if (VirtualQueryEx(hProcess, lpcRemoteAddress, lpMbi, sizeof(*lpMbi)) == 0)
     {
-        FAIL_AND_EXIT_WIN32("VirtualQuery", &dwError);
+        dwError = GetLastError();
+        FAIL_AND_EXIT_WIN32("VirtualQueryEx", &dwError);
     }
 
     bResult = TRUE;

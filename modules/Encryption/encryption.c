@@ -21,27 +21,29 @@
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] XorByOneKey: Aplica XOR in-place a cada byte del buffer indicado con una clave de 1 byte (bKey).
 //					Repetir la operacion con la misma clave restaura los datos originales.
+// 
 //                  Requiere los siguientes parametros:
-//                        - pShellcode: Un puntero al buffer que contiene los datos a procesar.
-//                        - szShellcode: El numero de bytes a procesar del buffer de entrada.
+//                        - pBuffer: Un puntero al buffer que contiene los datos a procesar.
+//                        - cbBuffer: El numero de bytes a procesar del buffer de entrada.
 //                        - bKey: Clave de 1 byte
+// 
 //                  Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
 //----------------------------------------------------------------------------------------------------------------------------------
 BOOL XorByOneKey(
     _Inout_ PBYTE pBuffer,
-    _In_ SIZE_T szBuffer,
+    _In_ SIZE_T cbBuffer,
     _In_ const BYTE bKey
 )
 {
     BOOL bResult = FALSE;
 
-    if (!pBuffer || szBuffer == 0)
+    if (!pBuffer || cbBuffer == 0)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
     }
 
-    for (SIZE_T i = 0; i < szBuffer; i++)
+    for (SIZE_T i = 0; i < cbBuffer; i++)
     {
         pBuffer[i] ^= bKey;
     }
@@ -55,27 +57,29 @@ _END_OF_FUNCTION:
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] XorByIndexKey: Aplica XOR in-place a cada byte del buffer usando (bKey + indice i) truncado a BYTE.
 //                    Repetir la operacion con la misma clave restaura los datos originales.
+// 
 //                    Requiere los siguientes parametros:
-//                          - pShellcode: Un puntero al buffer que contiene los datos a procesar.
-//                          - szShellcode: El numero de bytes a procesar del buffer de entrada.
+//                          - pBuffer: Un puntero al buffer que contiene los datos a procesar.
+//                          - cbBuffer: El numero de bytes a procesar del buffer de entrada.
 //                          - bKey: Clave de 1 byte
+// 
 //                    Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
 //----------------------------------------------------------------------------------------------------------------------------------
 BOOL XorByIndexKey(
     _Inout_ PBYTE pBuffer,
-    _In_ SIZE_T szBuffer,
+    _In_ SIZE_T cbBuffer,
     _In_ const BYTE bKey
 )
 {
     BOOL bResult = FALSE;
 
-    if (!pBuffer || szBuffer == 0)
+    if (!pBuffer || cbBuffer == 0)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
     }
 
-    for (SIZE_T i = 0; i < szBuffer; i++)
+    for (SIZE_T i = 0; i < cbBuffer; i++)
     {
         pBuffer[i] ^= (BYTE)(bKey + (BYTE)i);
     }
@@ -87,33 +91,35 @@ _END_OF_FUNCTION:
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------
-// [i] XorByInputKey: Aplica XOR in-place a cada byte de pShellcode usando ciclicamente la clave pbKey de longitud szKeySize.
+// [i] XorByInputKey: Aplica XOR in-place a cada byte de pBuffer usando ciclicamente la clave pbKey de longitud cbKey.
 //                    Repetir la operacion con la misma clave restaura los datos originales.
+// 
 //                    Requiere los siguientes parametros:
-//                          - pShellcode: Un puntero al buffer que contiene los datos a procesar.
-//                          - szShellcode: El numero de bytes a procesar del buffer de entrada.
+//                          - pBuffer: Un puntero al buffer que contiene los datos a procesar.
+//                          - cbBuffer: El numero de bytes a procesar del buffer de entrada.
 //                          - pbKey: Un puntero a la clave especificada, en bytes.
-//                          - szKeySize: El tamaño de la clave especificada, en bytes.
+//                          - cbKey: El tamaño de la clave especificada, en bytes.
+// 
 //                    Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
 //----------------------------------------------------------------------------------------------------------------------------------
 BOOL XorByInputKey(
     _Inout_ PBYTE pBuffer,
-    _In_ SIZE_T szBuffer,
+    _In_ SIZE_T cbBuffer,
     _In_ const BYTE* pbKey,
-    _In_ SIZE_T szKeySize
+    _In_ SIZE_T cbKey
 )
 {
     BOOL bResult = FALSE;
 
-    if (!pBuffer || !pbKey || szBuffer == 0 || szKeySize == 0)
+    if (!pBuffer || !pbKey || cbBuffer == 0 || cbKey == 0)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
     }
 
-    for (SIZE_T i = 0; i < szBuffer; i++)
+    for (SIZE_T i = 0; i < cbBuffer; i++)
     {
-        pBuffer[i] ^= pbKey[i % szKeySize];
+        pBuffer[i] ^= pbKey[i % cbKey];
     }
 
     bResult = TRUE;
@@ -123,34 +129,36 @@ _END_OF_FUNCTION:
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------
-// [i] XorRollingByInputKey: Aplica XOR in-place a cada byte de pShellcode usando ciclicamente la clave pbKey de longitud szKeySize
+// [i] XorRollingByInputKey: Aplica XOR in-place a cada byte de pBuffer usando ciclicamente la clave pbKey de longitud cbKey
 //                           con dos valores derivados del indice actual del array.
 //                           Repetir la operacion con la misma clave restaura los datos originales.
+// 
 //                           Requiere los siguientes parametros:
-//                                 - pShellcode: Un puntero al buffer que contiene los datos a procesar.
-//                                 - szShellcode: El numero de bytes a procesar del buffer de entrada.
+//                                 - pBuffer: Un puntero al buffer que contiene los datos a procesar.
+//                                 - cbBuffer: El numero de bytes a procesar del buffer de entrada.
 //                                 - pbKey: Un puntero a la clave especificada, en bytes.
-//                                 - szKeySize: El tamaño de la clave especificada, en bytes.
+//                                 - cbKey: El tamaño de la clave especificada, en bytes.
+// 
 //                           Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
 //----------------------------------------------------------------------------------------------------------------------------------
 BOOL XorRollingByInputKey(
     _Inout_ PBYTE pBuffer,
-    _In_ SIZE_T szBuffer,
+    _In_ SIZE_T cbBuffer,
     _In_ const BYTE* pbKey,
-    _In_ SIZE_T szKeySize
+    _In_ SIZE_T cbKey
 )
 {
     BOOL bResult = FALSE;
 
-    if (!pBuffer || !pbKey || szBuffer == 0 || szKeySize == 0)
+    if (!pBuffer || !pbKey || cbBuffer == 0 || cbKey == 0)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
     }
 
-    for (SIZE_T i = 0, j = 0; i < szBuffer; i++, j++)
+    for (SIZE_T i = 0, j = 0; i < cbBuffer; i++, j++)
     {
-        if (j >= szKeySize)
+        if (j >= cbKey)
         {
             j = 0;
         }
@@ -174,16 +182,18 @@ _END_OF_FUNCTION:
 // [i] Rc4Init: Inicializa el estado de RC4 usando la clave proporcionada.
 //              El estado interno utilizado por la implementacion de RC4 se almacena en el struct Rc4Context.
 //                    - Contiene dos indices llamados i y j y un array de permutacion de 256 bytes, llamado permutations.
+// 
 //              Requiere los siguientes parametros:
 //                    - PRc4Context: Un puntero a la estructura Rc4Context que almacenara el estado RC4 inicializado.
 //                    - pKey: Un puntero al array de bytes que contiene la clave usada para inicializar el estado RC4.
-//                    - szLength: El tamaño de la clave especificada, en bytes.
+//                    - cbKey: El tamaño de la clave especificada, en bytes.
+// 
 //              Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
 //----------------------------------------------------------------------------------------------------------------------------------
 BOOL Rc4Init(
     _In_ PRc4Context pRc4Context,
     _In_ const BYTE* pKey,
-    _In_ SIZE_T szLength
+    _In_ SIZE_T cbKey
 )
 {
     DWORD i;
@@ -191,7 +201,7 @@ BOOL Rc4Init(
     BYTE temp;
     BOOL bResult = FALSE;
 
-    if (!pRc4Context || !pKey || szLength == 0)
+    if (!pRc4Context || !pKey || cbKey == 0)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
@@ -207,7 +217,7 @@ BOOL Rc4Init(
 
     for (i = 0, j = 0; i < ARRAY_COUNT(pRc4Context->permutations); i++)
     {
-        j = (j + pRc4Context->permutations[i] + pKey[i % szLength]) % ARRAY_COUNT(pRc4Context->permutations);
+        j = (j + pRc4Context->permutations[i] + pKey[i % cbKey]) % ARRAY_COUNT(pRc4Context->permutations);
 
         temp = pRc4Context->permutations[i];
         pRc4Context->permutations[i] = pRc4Context->permutations[j];
@@ -227,7 +237,7 @@ _END_OF_FUNCTION:
 //                      - pRc4Context: Un puntero a una estructura Rc4Context inicializada.
 //                      - pInput: Un puntero al buffer que contiene los datos a procesar.
 //                      - pOutput: Un puntero al buffer que recibira los datos procesados.
-//                      - szLength: El numero de bytes a procesar del buffer de entrada.
+//                      - cbLength: El numero de bytes a procesar del buffer de entrada.
 // 
 //                Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
 //----------------------------------------------------------------------------------------------------------------------------------
@@ -235,13 +245,13 @@ BOOL Rc4Cipher(
     _In_ PRc4Context pRc4Context,
     _In_ const BYTE* pInput,
     _Out_ PBYTE pOutput,
-    _In_ SIZE_T szLength
+    _In_ SIZE_T cbLength
 )
 {
     BYTE temp;
     BOOL bResult = FALSE;
 
-    if (!pRc4Context || !pInput || !pOutput || szLength == 0)
+    if (!pRc4Context || !pInput || !pOutput || cbLength == 0)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
@@ -251,7 +261,7 @@ BOOL Rc4Cipher(
     DWORD j = pRc4Context->j;
     PBYTE pPermutations = pRc4Context->permutations;
 
-    while (szLength > 0)
+    while (cbLength > 0)
     {
         i = (i + 1) % ARRAY_COUNT(pRc4Context->permutations);
         j = (j + pPermutations[i]) % ARRAY_COUNT(pRc4Context->permutations);
@@ -265,7 +275,7 @@ BOOL Rc4Cipher(
         pInput++;
         pOutput++;
 
-        szLength--;
+        cbLength--;
     }
 
     pRc4Context->i = i;
@@ -283,9 +293,9 @@ _END_OF_FUNCTION:
 // 
 //                              Requiere los siguientes parametros:
 //                                      - pRc4Key: La direccion base de la clave especificada por el usuario.
-//                                      - pPayloadData: La direccion base del buffer que sera descifrado o cifrado.
+//                                      - pBufferData: La direccion base del buffer que sera descifrado o cifrado.
 //                                      - dwRc4KeySize: El tamaño de la clave especificada en pRc4Key en bytes.
-//                                      - dwPayloadSize: El tamaño del buffer de payload especificado en pPayloadData en bytes.
+//                                      - cbBuffer: El tamaño del buffer especificado en pBufferData en bytes.
 // 
 //                              Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
 //----------------------------------------------------------------------------------------------------------------------------------
@@ -293,7 +303,7 @@ BOOL Rc4ViaSystemFunction032(
     _In_ PBYTE pRc4Key,
     _In_ PBYTE pBufferData,
     _In_ DWORD dwRc4KeySize,
-    _In_ DWORD dwBufferSize
+    _In_ DWORD cbBuffer
 )
 {
     NTSTATUS STATUS = 0;
@@ -306,7 +316,7 @@ BOOL Rc4ViaSystemFunction032(
     DWORD dwError = ERROR_SUCCESS;
     BOOL bResult = FALSE;
 
-    if (!pRc4Key || !pBufferData || dwRc4KeySize == 0 || dwBufferSize == 0)
+    if (!pRc4Key || !pBufferData || dwRc4KeySize == 0 || cbBuffer == 0)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
@@ -317,8 +327,8 @@ BOOL Rc4ViaSystemFunction032(
     keyStruct.dwMaximumLength = dwRc4KeySize;
 
     dataStruct.pBuffer = pBufferData;
-    dataStruct.dwLength = dwBufferSize;
-    dataStruct.dwMaximumLength = dwBufferSize;
+    dataStruct.dwLength = cbBuffer;
+    dataStruct.dwMaximumLength = cbBuffer;
 
     hHelpers = LoadLibraryA("Helpers.dll");
     if (!hHelpers)
@@ -391,12 +401,12 @@ _END_OF_FUNCTION:
 // 
 //                       Requiere los siguientes parametros:
 //                              - pPlainText: Un puntero al buffer de texto plano a cifrar.
-//                              - dwPlainSize: El tamaño del texto plano a cifrar, en bytes.
+//                              - cbPlain: El tamaño del texto plano a cifrar, en bytes.
 //                              - pKey: Un puntero a la clave AES-256 de 32 bytes.
 //                              - pIv: Un puntero al Vector de Inicializacion de 16 bytes usado por el modo CBC.
 //                              - ppCypherText: Un puntero a una variable que recibe la direccion del buffer recien asignado.
 //                                               El llamador es responsable de liberar este buffer usando HeapFree.
-//                              - pdwCypherSize: Un puntero a una variable que recibe el tamaño del buffer de text cifrado, en bytes.
+//                              - pcbCypher: Un puntero a una variable que recibe el tamaño del buffer de text cifrado, en bytes.
 // 
 //                       Cada llamada a BCrypt se valida usando la macro BCRYPT_SUCCESS, que verifica si el valor devuelto
 //                       indica exito. En caso de fallo, la funcion salta a una unica etiqueta de limpieza, _END_OF_FUNCTION,
@@ -406,11 +416,11 @@ _END_OF_FUNCTION:
 //----------------------------------------------------------------------------------------------------------------------------------
 BOOL AesBCryptEncrypt(
     _In_ PBYTE pPlainText,
-    _In_ DWORD dwPlainSize,
+    _In_ SIZE_T cbPlain,
     _In_ PBYTE pKey,
     _In_ PBYTE pIv,
     _Out_ PBYTE* ppCypherText,
-    _Out_ PDWORD pdwCypherSize
+    _Out_ PSIZE_T pcbCypher
 )
 {
     NTSTATUS ntStatus = 0x00;
@@ -420,18 +430,18 @@ BOOL AesBCryptEncrypt(
     ULONG cbKeyObject = 0;
     PBYTE pbKeyObject = NULL;
     PBYTE pbCipherText = NULL;
-    ULONG cbCipherText = 0;
+    ULONG cbCipher = 0;
     BYTE pIvCopy[AES_IV_SIZE] = { 0 };
     BOOL bResult = FALSE;
 
-    if (!pPlainText || dwPlainSize == 0 || !pKey || !pIv || !ppCypherText || !pdwCypherSize)
+    if (!pPlainText || cbPlain == 0 || !pKey || !pIv || !ppCypherText || !pcbCypher)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
     }
 
     *ppCypherText = NULL;
-    *pdwCypherSize = 0;
+    *pcbCypher = 0;
 
     memcpy(pIvCopy, pIv, AES_IV_SIZE);
 
@@ -479,15 +489,15 @@ BOOL AesBCryptEncrypt(
 
     // Cifra el texto plano (pPlainText) usando el handle de clave generado (hKey) y el IV proporcionado (pIvCopy).
     // La funcion se llama primero con el buffer de salida establecido en NULL para que CNG pueda calcular el numero de bytes requeridos
-    // para el texto cifrado (cbCipherText).
-    ntStatus = BCryptEncrypt(hKey, pPlainText, (ULONG)dwPlainSize, NULL, pIvCopy, AES_IV_SIZE, NULL, 0, &cbCipherText, BCRYPT_BLOCK_PADDING);
+    // para el texto cifrado (cbCipher).
+    ntStatus = BCryptEncrypt(hKey, pPlainText, (ULONG)cbPlain, NULL, pIvCopy, AES_IV_SIZE, NULL, 0, &cbCipher, BCRYPT_BLOCK_PADDING);
     if (!BCRYPT_SUCCESS(ntStatus))
     {
         FAIL_AND_EXIT_NT("BCryptEncrypt", &ntStatus);
     }
 
     // Asignar un buffer con el numero de bytes requeridos para el texto cifrado (pbCipherText).
-    pbCipherText = (PBYTE)HeapAlloc(GetProcessHeap(), 0, cbCipherText);
+    pbCipherText = (PBYTE)HeapAlloc(GetProcessHeap(), 0, cbCipher);
     if (!pbCipherText)
     {
         SetLastError(ERROR_OUTOFMEMORY);
@@ -495,9 +505,9 @@ BOOL AesBCryptEncrypt(
     }
 
     // BCryptEncrypt se llama nuevamente para realizar el cifrado y escribir el texto cifrado resultante en el buffer (ppCypherText).
-    // Este patron de dos llamadas evita que el llamador tenga que predecir el tamaño de salida (pdwCypherSize), que puede ser mayor que el texto plano
+    // Este patron de dos llamadas evita que el llamador tenga que predecir el tamaño de salida (pcbCypher), que puede ser mayor que el texto plano
     // cuando el relleno de bloques esta habilitado.
-    ntStatus = BCryptEncrypt(hKey, pPlainText, (ULONG)dwPlainSize, NULL, pIvCopy, AES_IV_SIZE, pbCipherText, cbCipherText, &cbResult, BCRYPT_BLOCK_PADDING);
+    ntStatus = BCryptEncrypt(hKey, pPlainText, (ULONG)cbPlain, NULL, pIvCopy, AES_IV_SIZE, pbCipherText, cbCipher, &cbResult, BCRYPT_BLOCK_PADDING);
     if (!BCRYPT_SUCCESS(ntStatus))
     {
         FAIL_AND_EXIT_NT("BCryptEncrypt", &ntStatus);
@@ -506,7 +516,7 @@ BOOL AesBCryptEncrypt(
     // Texto cifrado resultante.
     *ppCypherText = pbCipherText;
     // Tamaño de salida del texto cifrado.
-    *pdwCypherSize = (DWORD)cbResult;
+    *pcbCypher = (SIZE_T)cbResult;
     bResult = TRUE;
 
 _END_OF_FUNCTION:
@@ -541,13 +551,13 @@ _END_OF_FUNCTION:
 //
 //                       Requiere los siguientes parametros:
 //                              - pCipherText: Un puntero al texto cifrado que sera descifrado.
-//                              - dwCipherSize: La longitud del buffer que sera descifrado, en bytes. Para AES-CBC, este valor
+//                              - cbCipher: La longitud del buffer que sera descifrado, en bytes. Para AES-CBC, este valor
 //                                             debe ser multiplo del tamaño de bloque AES de 16 bytes.
 //                              - pKey: Un puntero a la misma clave AES-256 de 32 bytes que se uso durante el cifrado.
 //                              - pIv: Un puntero al mismo IV de 16 bytes que se proporciono a la operacion de cifrado correspondiente.
 //                              - ppPlainText: Recibe la direccion del buffer asignado en heap que contiene el texto plano recuperado.
 //                                             Este buffer debe liberarse posteriormente por el llamador usando HeapFree.
-//                              - pdwPlainSize: Recibe el numero de bytes validos de texto plano despues de que CNG elimina
+//                              - pcbPlain: Recibe el numero de bytes validos de texto plano despues de que CNG elimina
 //                                              el relleno de bloques.
 //
 //                       Cada llamada a BCrypt se valida usando la macro BCRYPT_SUCCESS, que verifica si el valor devuelto
@@ -558,11 +568,11 @@ _END_OF_FUNCTION:
 //----------------------------------------------------------------------------------------------------------------------------------
 BOOL AesBCryptDecrypt(
     _In_ PBYTE pCipherText,
-    _In_ DWORD dwCipherSize,
+    _In_ SIZE_T cbCipher,
     _In_ PBYTE pKey,
     _In_ PBYTE pIv,
     _Out_ PBYTE* ppPlainText,
-    _Out_ PDWORD pdwPlainSize
+    _Out_ PSIZE_T pcbPlain
 )
 {
     NTSTATUS ntStatus = 0x00;
@@ -572,18 +582,18 @@ BOOL AesBCryptDecrypt(
     ULONG cbKeyObject = 0;
     PBYTE pbKeyObject = NULL;
     PBYTE pbPlainText = NULL;
-    ULONG cbPlainText = 0;
+    ULONG cbPlain = 0;
     BYTE pIvCopy[AES_IV_SIZE] = { 0 };
     BOOL bResult = FALSE;
 
-    if (!pCipherText || dwCipherSize == 0 || !pKey || !pIv || !ppPlainText || !pdwPlainSize)
+    if (!pCipherText || cbCipher == 0 || !pKey || !pIv || !ppPlainText || !pcbPlain)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
     }
     
     *ppPlainText = NULL;
-    *pdwPlainSize = 0;
+    *pcbPlain = 0;
 
     memcpy(pIvCopy, pIv, AES_IV_SIZE);
 
@@ -631,15 +641,15 @@ BOOL AesBCryptDecrypt(
 
     // Descifra el texto cifrado (pCipherText) usando el handle de clave generado (hKey) y el IV proporcionado (pIvCopy).
     // La funcion se llama primero con el buffer de salida establecido en NULL para que CNG pueda calcular el numero de bytes requeridos
-    // para el texto plano recuperado (cbPlainText).
-    ntStatus = BCryptDecrypt(hKey, pCipherText, (ULONG)dwCipherSize, NULL, pIvCopy, AES_IV_SIZE, NULL, 0, &cbPlainText, BCRYPT_BLOCK_PADDING);
+    // para el texto plano recuperado (cbPlain).
+    ntStatus = BCryptDecrypt(hKey, pCipherText, (ULONG)cbCipher, NULL, pIvCopy, AES_IV_SIZE, NULL, 0, &cbPlain, BCRYPT_BLOCK_PADDING);
     if (!BCRYPT_SUCCESS(ntStatus))
     {
         FAIL_AND_EXIT_NT("BCryptDecrypt", &ntStatus);
     }
 
     // Asignar un buffer con el numero de bytes requeridos para el texto plano (pbPlainText).
-    pbPlainText = (PBYTE)HeapAlloc(GetProcessHeap(), 0, cbPlainText);
+    pbPlainText = (PBYTE)HeapAlloc(GetProcessHeap(), 0, cbPlain);
     if (!pbPlainText)
     {
         SetLastError(ERROR_OUTOFMEMORY);
@@ -647,9 +657,9 @@ BOOL AesBCryptDecrypt(
     }
 
     // BCryptDecrypt se llama nuevamente para realizar el descifrado y escribir el texto plano resultante en el buffer (pbPlainText).
-    // Este patron de dos llamadas evita que el llamador tenga que predecir el tamaño de salida (pdwPlainSize), que puede ser menor que
+    // Este patron de dos llamadas evita que el llamador tenga que predecir el tamaño de salida (pcbPlain), que puede ser menor que
     // el texto cifrado cuando se elimina el relleno de bloques.
-    ntStatus = BCryptDecrypt(hKey, pCipherText, (ULONG)dwCipherSize, NULL, pIvCopy, AES_IV_SIZE, pbPlainText, cbPlainText, &cbResult, BCRYPT_BLOCK_PADDING);
+    ntStatus = BCryptDecrypt(hKey, pCipherText, (ULONG)cbCipher, NULL, pIvCopy, AES_IV_SIZE, pbPlainText, cbPlain, &cbResult, BCRYPT_BLOCK_PADDING);
     if (!BCRYPT_SUCCESS(ntStatus))
     {
         FAIL_AND_EXIT_NT("BCryptDecrypt", &ntStatus);
@@ -658,7 +668,7 @@ BOOL AesBCryptDecrypt(
     // Texto plano recuperado.
     *ppPlainText = pbPlainText;
     // Tamaño de salida del texto plano.
-    *pdwPlainSize = (DWORD)cbResult;
+    *pcbPlain = (SIZE_T)cbResult;
     bResult = TRUE;
 
 _END_OF_FUNCTION:
@@ -677,7 +687,7 @@ _END_OF_FUNCTION:
     }
     if (pbPlainText && !bResult)
     {
-        SecureZeroMemory(pbPlainText, cbPlainText);
+        SecureZeroMemory(pbPlainText, cbPlain);
         HeapFree(GetProcessHeap(), 0, pbPlainText);
     }
 
@@ -698,39 +708,39 @@ _END_OF_FUNCTION:
 // 
 //                     Requiere los siguientes parametros:
 //                            - pPlainText: Un puntero al texto plano que sera cifrado.
-//                            - dwPlainSize: El tamaño del buffer de texto plano, en bytes.
+//                            - cbPlain: El tamaño del buffer de texto plano, en bytes.
 //                            - pKey: Un puntero a la clave AES-256 de 32 bytes.
 //                            - pIv: Un puntero al IV de 16 bytes usado para el modo CBC.
 //                            - ppCipherText: Recibe la direccion del buffer de texto cifrado asignado.
-//                            - pdwCipherSize: Recibe el tamaño del buffer de texto cifrado, en bytes.
+//                            - pcbCipher: Recibe el tamaño del buffer de texto cifrado, en bytes.
 // 
 //                     Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
 //----------------------------------------------------------------------------------------------------------------------------------
 BOOL AesTinyEncrypt(
     _In_ PBYTE pPlainText,
-    _In_ DWORD dwPlainSize,
+    _In_ SIZE_T cbPlain,
     _In_ PBYTE pKey,
     _In_ PBYTE pIv,
     _Out_ PBYTE* ppCipherText,
-    _Out_ PDWORD pdwCipherSize
+    _Out_ PSIZE_T pcbCipher
 )
 {
     struct AES_ctx ctx = { 0 };
     PBYTE pbCipherText = NULL;
-    DWORD cbCipherText = 0x00;
+    SIZE_T cbCipherText = 0x00;
     HMODULE hHelpers = NULL;
     PFN_PADBUFFERPKCS7 padBufferPkcs7 = NULL;
     BOOL bResult = FALSE;
     DWORD dwLastError = ERROR_SUCCESS;
 
-    if (!pPlainText || dwPlainSize == 0 || !pKey || !pIv || !ppCipherText || !pdwCipherSize)
+    if (!pPlainText || cbPlain == 0 || !pKey || !pIv || !ppCipherText || !pcbCipher)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
     }
 
     *ppCipherText = NULL;
-    *pdwCipherSize = 0;
+    *pcbCipher = 0;
 
     hHelpers = LoadLibraryA("Helpers.dll");
     if (!hHelpers)
@@ -747,7 +757,7 @@ BOOL AesTinyEncrypt(
     }
     
     // Crear una copia con relleno separada cuyo tamaño es multiplo de 16.
-    if (!padBufferPkcs7(pPlainText, dwPlainSize, AES_BLOCK_SIZE, &pbCipherText, &cbCipherText) ||
+    if (!padBufferPkcs7(pPlainText, cbPlain, AES_BLOCK_SIZE, &pbCipherText, &cbCipherText) ||
         !pbCipherText || cbCipherText == 0 || (cbCipherText % AES_BLOCK_SIZE) != 0)
     {
         dwLastError = (GetLastError() != ERROR_SUCCESS) ? GetLastError() : ERROR_INVALID_DATA;
@@ -763,7 +773,7 @@ BOOL AesTinyEncrypt(
     // Texto cifrado resultante de salida.
     *ppCipherText = pbCipherText;
     // Tamaño de salida del texto cifrado.
-    *pdwCipherSize = cbCipherText;
+    *pcbCipher = cbCipherText;
 
     bResult = TRUE;
 
@@ -794,82 +804,82 @@ _END_OF_FUNCTION:
 // 
 //                     Requiere los siguientes parametros:
 //                            - pCipherText: Un puntero al texto cifrado que será descifrado.
-//                            - dwCipherSize: El tamaño del buffer de texto cifrado, en bytes.
+//                            - cbCipher: El tamaño del buffer de texto cifrado, en bytes.
 //                            - pKey: Un puntero a la clave AES-256 de 32 bytes.
 //                            - pIv: Un puntero al IV de 16 bytes usado para el modo CBC.
 //                            - ppPlainText: Recibe la dirección del buffer de texto plano recuperado.
-//                            - pdwPlainSize: Recibe el tamaño del texto plano recuperado, en bytes.
+//                            - pcbPlain: Recibe el tamaño del texto plano recuperado, en bytes.
 // 
 //                      Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
 //----------------------------------------------------------------------------------------------------------------------------------
 BOOL AesTinyDecrypt(
     _In_ PBYTE pCipherText,
-    _In_ DWORD dwCipherSize,
+    _In_ SIZE_T cbCipher,
     _In_ PBYTE pKey,
     _In_ PBYTE pIv,
     _Out_ PBYTE* ppPlainText,
-    _Out_ PDWORD pdwPlainSize
+    _Out_ PSIZE_T pcbPlain
 )
 {
     struct AES_ctx ctx = { 0 };
     PBYTE pbPlainText = NULL;
-    DWORD cbPlainText = 0x00;
+    SIZE_T cbPlainText = 0x00;
     BYTE bPadLength = 0x00;
     BOOL bResult = FALSE;
     DWORD dwLastError = ERROR_SUCCESS;
 
-    if (!pCipherText || dwCipherSize == 0 || !pKey || !pIv || !ppPlainText || !pdwPlainSize)
+    if (!pCipherText || cbCipher == 0 || !pKey || !pIv || !ppPlainText || !pcbPlain)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
     }
 
     *ppPlainText = NULL;
-    *pdwPlainSize = 0;
+    *pcbPlain = 0;
 
     // El tamaño del texto cifrado debe ser un multiplo no nulo de AES_BLOCK_SIZE (16).
-    if (dwCipherSize % AES_BLOCK_SIZE != 0)
+    if (cbCipher % AES_BLOCK_SIZE != 0)
     {
         SetLastError(ERROR_INVALID_DATA);
         goto _END_OF_FUNCTION;
     }
 
-    pbPlainText = (PBYTE)HeapAlloc(GetProcessHeap(), 0, dwCipherSize);
+    pbPlainText = (PBYTE)HeapAlloc(GetProcessHeap(), 0, cbCipher);
     if (!pbPlainText)
     {
         dwLastError = (GetLastError() != ERROR_SUCCESS) ? GetLastError() : ERROR_INVALID_DATA;
         FAIL_AND_EXIT_WIN32("HeapAlloc", &dwLastError);
     }
 
-    memcpy(pbPlainText, pCipherText, dwCipherSize);
+    memcpy(pbPlainText, pCipherText, cbCipher);
 
     AES_init_ctx_iv(&ctx, pKey, pIv);
 
-    AES_CBC_decrypt_buffer(&ctx, pbPlainText, dwCipherSize);
+    AES_CBC_decrypt_buffer(&ctx, pbPlainText, cbCipher);
 
-    bPadLength = pbPlainText[dwCipherSize - 1];
+    bPadLength = pbPlainText[cbCipher - 1];
     if (bPadLength == 0 || bPadLength > AES_BLOCK_SIZE)
     {
         SetLastError(ERROR_INVALID_DATA);
         goto _END_OF_FUNCTION;
     }
 
-    for (DWORD i = dwCipherSize - bPadLength; i < dwCipherSize; i++)
+    for (SIZE_T i = cbCipher - bPadLength; i < cbCipher; i++)
     {
         if (pbPlainText[i] != bPadLength)
         {
             // Limpiar el texto plano descifrado antes de liberar el buffer para no dejar datos sensibles en memoria.
-            SecureZeroMemory(pbPlainText, dwCipherSize);
+            SecureZeroMemory(pbPlainText, cbCipher);
             SetLastError(ERROR_INVALID_DATA);
             goto _END_OF_FUNCTION;
         }
     }
 
-    cbPlainText = dwCipherSize - bPadLength;
+    cbPlainText = cbCipher - bPadLength;
 
     // Parametros de salida.
     *ppPlainText = pbPlainText;
-    *pdwPlainSize = cbPlainText;
+    *pcbPlain = cbPlainText;
 
     bResult = TRUE;
 
@@ -879,7 +889,7 @@ _END_OF_FUNCTION:
 
     if (pbPlainText && !bResult)
     {
-        SecureZeroMemory(pbPlainText, cbPlainText);
+        SecureZeroMemory(pbPlainText, cbCipher);
         HeapFree(GetProcessHeap(), 0, pbPlainText);
     }
 
@@ -965,10 +975,19 @@ static VOID ChaCha20Block(
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] ChaCha20CryptInPlace: Cifra o descifra un buffer in-place con clave de 32 bytes y nonce de 12 bytes.
 //                           Sin tablas de busqueda ni imports criptograficos.
+// 
+//                           Requiere los siguientes parametros:
+//                                  - pBuffer: Un puntero al buffer.
+//                                  - cbBuffer: El tamaño del buffer, en bytes.
+//                                  - pKey32: Un puntero a la clave ChaCha20 de 32 bytes.
+//                                  - pNonce12: Un puntero al nonce de 12 bytes. Debe ser unico por operacion con la misma clave.
+//                                  - dwCounter: Valor inicial del contador de bloque (normalmente 1).
+// 
+//                           Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
 //----------------------------------------------------------------------------------------------------------------------------------
 BOOL ChaCha20CryptInPlace(
-    _Inout_updates_bytes_(szBuffer) PBYTE pBuffer,
-    _In_ SIZE_T szBuffer,
+    _Inout_updates_bytes_(cbBuffer) PBYTE pBuffer,
+    _In_ SIZE_T cbBuffer,
     _In_reads_bytes_(32) const BYTE* pKey32,
     _In_reads_bytes_(12) const BYTE* pNonce12,
     _In_ DWORD dwCounter
@@ -979,7 +998,7 @@ BOOL ChaCha20CryptInPlace(
     BYTE keystream[64] = { 0 };
     SIZE_T offset = 0;
 
-    if (!pBuffer || !pKey32 || !pNonce12 || szBuffer == 0)
+    if (!pBuffer || !pKey32 || !pNonce12 || cbBuffer == 0)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
@@ -1001,10 +1020,10 @@ BOOL ChaCha20CryptInPlace(
     state[14] = LoadLe32(pNonce12 + 4);
     state[15] = LoadLe32(pNonce12 + 8);
 
-    while (offset < szBuffer)
+    while (offset < cbBuffer)
     {
         ChaCha20Block(state, keystream);
-        SIZE_T chunk = szBuffer - offset;
+        SIZE_T chunk = cbBuffer - offset;
         if (chunk > sizeof(keystream))
         {
             chunk = sizeof(keystream);
@@ -1035,13 +1054,24 @@ _END_OF_FUNCTION:
 
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] DeriveSessionKey32: Deriva una clave de 32 bytes en memoria a partir de semilla, contexto y rondas.
-//                        Util para evitar claves estaticas en claro (no sustituye a un KDF criptografico estandar).
+//                         Util para evitar claves estaticas en claro (no sustituye a un KDF criptografico estandar).
+// 
+//                         Requiere los siguientes parametros:
+//                              - pSeed: Un puntero al buffer que contiene la semilla a partir de la cual se derivara la clave.
+//                              - cbSeed: El tamaño de la semilla, en bytes.
+//                              - pContext: Un puntero opcional a datos de contexto que diversifican la clave derivada. 
+//                                          Puede ser NULL si cbContext es 0.
+//                              - cbContext: El tamaño del contexto, en bytes. Puede ser 0 si no se usa contexto.
+//                              - dwRounds:Numero de rondas de mezcla. Mas rondas aumentan la difusion.
+//                              - pOutKey32: Un puntero al buffer de 32 bytes que recibira la clave derivada
+// 
+//                         Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
 //----------------------------------------------------------------------------------------------------------------------------------
 BOOL DeriveSessionKey32(
-    _In_reads_bytes_(szSeed) const BYTE* pSeed,
-    _In_ SIZE_T szSeed,
-    _In_reads_bytes_(szContext) const BYTE* pContext,
-    _In_ SIZE_T szContext,
+    _In_reads_bytes_(cbSeed) const BYTE* pSeed,
+    _In_ SIZE_T cbSeed,
+    _In_reads_bytes_(cbContext) const BYTE* pContext,
+    _In_ SIZE_T cbContext,
     _In_ DWORD dwRounds,
     _Out_writes_bytes_(32) PBYTE pOutKey32
 )
@@ -1050,7 +1080,7 @@ BOOL DeriveSessionKey32(
     DWORD state[16] = { 0 };
     BYTE block[64] = { 0 };
 
-    if (!pSeed || szSeed == 0 || !pOutKey32 || dwRounds == 0)
+    if (!pSeed || cbSeed == 0 || !pOutKey32 || dwRounds == 0)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
@@ -1061,15 +1091,15 @@ BOOL DeriveSessionKey32(
     state[2] = 0x79622d32;
     state[3] = 0x6b206574;
 
-    for (SIZE_T i = 0; i < szSeed; i++)
+    for (SIZE_T i = 0; i < cbSeed; i++)
     {
         DWORD idx = (DWORD)(4 + (i % 12));
         state[idx] = CHACHA_ROTL32(state[idx] ^ pSeed[i], (DWORD)((i % 24) + 1)) + 0x9E3779B9u;
     }
 
-    if (pContext && szContext > 0)
+    if (pContext && cbContext > 0)
     {
-        for (SIZE_T i = 0; i < szContext; i++)
+        for (SIZE_T i = 0; i < cbContext; i++)
         {
             DWORD idx = (DWORD)(4 + (i % 12));
             state[idx] ^= ((DWORD)pContext[i] << ((i % 4) * 8));
@@ -1099,22 +1129,34 @@ _END_OF_FUNCTION:
 //----------------------------------------------------------------------------------------------------------------------------------
 // [i] LayeredTransformInPlace: Aplica o revierte una capa didactica (ChaCha20 + XOR rodante).
 //                              IMPORTANTE: Para revertir exacto, el orden de llamadas debe invertirse:
-//                              - Cifrar:   ChaCha20CryptInPlace -> XorRollingByInputKey
-//                              - Descifrar: XorRollingByInputKey -> ChaCha20CryptInPlace
+//                                      - Cifrar:   ChaCha20CryptInPlace -> XorRollingByInputKey.
+//                                      - Descifrar: XorRollingByInputKey -> ChaCha20CryptInPlace.
+// 
+//                              Requiere los siguientes parametros:
+//                                      - bEncrypt: TRUE para cifrar (ChaCha20 primero, XOR despues); 
+//                                                  FALSE para descifrar (orden inverso).
+//                                      - pBuffer: Un puntero al buffer que sera transformado in-place.
+//                                      - cbBuffer: El tamaño del buffer, en bytes.
+//                                      - pKey32: Un puntero a la clave ChaCha20 de 32 bytes
+//                                      - pNonce12: Un puntero al nonce de 12 bytes pasado a ChaCha20CryptInPlace.
+//                                      - pXorKey: Un puntero a la clave especificada, en bytes.
+//                                      - cbXorKey: El tamaño de la clave especificada, en bytes.
+// 
+//                              Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
 //----------------------------------------------------------------------------------------------------------------------------------
 BOOL LayeredTransformInPlace(
     _In_ BOOL bEncrypt,
-    _Inout_updates_bytes_(szBuffer) PBYTE pBuffer,
-    _In_ SIZE_T szBuffer,
+    _Inout_updates_bytes_(cbBuffer) PBYTE pBuffer,
+    _In_ SIZE_T cbBuffer,
     _In_reads_bytes_(32) const BYTE* pKey32,
     _In_reads_bytes_(12) const BYTE* pNonce12,
-    _In_reads_bytes_(szXorKey) const BYTE* pXorKey,
-    _In_ SIZE_T szXorKey
+    _In_reads_bytes_(cbXorKey) const BYTE* pXorKey,
+    _In_ SIZE_T cbXorKey
 )
 {
     BOOL bResult = FALSE;
 
-    if (!pBuffer || !pKey32 || !pNonce12 || !pXorKey || szBuffer == 0 || szXorKey == 0)
+    if (!pBuffer || !pKey32 || !pNonce12 || !pXorKey || cbBuffer == 0 || cbXorKey == 0)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
@@ -1122,22 +1164,22 @@ BOOL LayeredTransformInPlace(
 
     if (bEncrypt)
     {
-        if (!ChaCha20CryptInPlace(pBuffer, szBuffer, pKey32, pNonce12, 1))
+        if (!ChaCha20CryptInPlace(pBuffer, cbBuffer, pKey32, pNonce12, 1))
         {
             goto _END_OF_FUNCTION;
         }
-        if (!XorRollingByInputKey(pBuffer, szBuffer, pXorKey, szXorKey))
+        if (!XorRollingByInputKey(pBuffer, cbBuffer, pXorKey, cbXorKey))
         {
             goto _END_OF_FUNCTION;
         }
     }
     else
     {
-        if (!XorRollingByInputKey(pBuffer, szBuffer, pXorKey, szXorKey))
+        if (!XorRollingByInputKey(pBuffer, cbBuffer, pXorKey, cbXorKey))
         {
             goto _END_OF_FUNCTION;
         }
-        if (!ChaCha20CryptInPlace(pBuffer, szBuffer, pKey32, pNonce12, 1))
+        if (!ChaCha20CryptInPlace(pBuffer, cbBuffer, pKey32, pNonce12, 1))
         {
             goto _END_OF_FUNCTION;
         }

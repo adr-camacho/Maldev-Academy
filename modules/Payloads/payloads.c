@@ -9,7 +9,7 @@
 //----------------------------------------------------------------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------------------------------------------------------------
-// [i] GetPayloadFromResource: Obtiene el puntero y el tamaño de un recurso RT_RCDATA mediante las APIs estándar de Win32.
+// [i] LoadResourceData: Obtiene el puntero y el tamaño de un recurso RT_RCDATA mediante las APIs estándar de Win32.
 // 
 //                             Requiere los siguientes parametros:
 //                                  - hModule: Handle al modulo que contiene el recurso. Si es NULL,
@@ -17,15 +17,15 @@
 //                                  - dwRscId: Identificador numerico del recurso a localizar.
 //                                  - ppBufferData: Un puntero a una variable que recibe la direccion
 //                                                  del recurso bloqueado en memoria (solo lectura).
-//                                  - pdwBufferSize: Un puntero a una variable que recibe el tamaño del recurso, en bytes.
+//                                  - pcbBuffer: Un puntero a una variable que recibe el tamaño del recurso, en bytes.
 // 
 //                             Devuelve TRUE si se localiza y bloquea correctamente; FALSE en caso contrario.
 //----------------------------------------------------------------------------------------------------------------------------------
-BOOL GetPayloadFromResource(
+BOOL LoadResourceData(
     _In_opt_ HMODULE hModule,
     _In_ DWORD dwRscId,
     _Outptr_ PVOID* ppBufferData,
-    _Out_ PDWORD pdwBufferSize
+    _Out_ PSIZE_T pcbBuffer
 )
 {
     BOOL bResult = FALSE;
@@ -35,19 +35,20 @@ BOOL GetPayloadFromResource(
     PVOID pBufferAddress = NULL;
     DWORD dwBufferSize = 0;
 
-    if (!ppBufferData || !pdwBufferSize)
+    if (!ppBufferData || !pcbBuffer)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
     }
 
     *ppBufferData = NULL;
-    *pdwBufferSize = 0;
+    *pcbBuffer = 0;
 
 
     hRsrc = FindResourceW(hModule, MAKEINTRESOURCEW(dwRscId), RT_RCDATA);
     if (hRsrc == NULL)
     {
+        dwError = GetLastError();
         FAIL_AND_EXIT_WIN32("FindResourceW", &dwError);
     }
 
@@ -55,23 +56,26 @@ BOOL GetPayloadFromResource(
     dwBufferSize = SizeofResource(hModule, hRsrc);
     if (dwBufferSize == 0)
     {
+        dwError = GetLastError();
         FAIL_AND_EXIT_WIN32("SizeofResource", &dwError);
     }
 
     hGlobal = LoadResource(hModule, hRsrc);
     if (hGlobal == NULL)
     {
+        dwError = GetLastError();
         FAIL_AND_EXIT_WIN32("LoadResource", &dwError);
     }
 
     pBufferAddress = LockResource(hGlobal);
     if (pBufferAddress == NULL)
     {
+        dwError = GetLastError();
         FAIL_AND_EXIT_WIN32("LockResource", &dwError);
     }
 
     *ppBufferData = pBufferAddress;
-    *pdwBufferSize = dwBufferSize;
+    *pcbBuffer = dwBufferSize;
     bResult = TRUE;
 
 _END_OF_FUNCTION:
@@ -83,9 +87,8 @@ _END_OF_FUNCTION:
     return bResult;
 }
 
-
 //----------------------------------------------------------------------------------------------------------------------------------
-// [i] ExtractPayloadCopyFromResource: Copia el recurso a un buffer nuevo en el heap del proceso (debe liberarse con HeapFree).
+// [i] CopyResourceData: Copia el recurso a un buffer nuevo en el heap del proceso (debe liberarse con HeapFree).
 // 
 //                                     Requiere los siguientes parametros:
 //                                          - hModule: Handle al modulo que contiene el recurso. Si es NULL,
@@ -93,52 +96,54 @@ _END_OF_FUNCTION:
 //                                          - dwRscId: Identificador numerico del recurso a localizar.
 //                                          - ppBufferCopy: Un puntero a una variable que recibe la direccion
 //                                                          del buffer copiado en el heap del proceso.
-//                                          - pdwPayloadSize: Un puntero a una variable que recibe el tamaño de la copia, en bytes. 
+//                                          - pcbBuffer: Un puntero a una variable que recibe el tamaño de la copia, en bytes. 
 // 
 //                             Devuelve TRUE si se localiza y bloquea correctamente; FALSE en caso contrario.
 //----------------------------------------------------------------------------------------------------------------------------------
-BOOL ExtractPayloadCopyFromResource(
+BOOL CopyResourceData(
     _In_opt_ HMODULE hModule,
     _In_    DWORD dwRscId,
     _Outptr_ PVOID* ppBufferCopy,
-    _Out_   PDWORD pdwBufferSize
+    _Out_   PSIZE_T pcbBuffer
 )
 {
     BOOL bResult = FALSE;
     PVOID pRawData = NULL;
-    DWORD dwSize = 0;
+    SIZE_T cbSize = 0;
     PVOID pHeapCopy = NULL;
     DWORD dwError = ERROR_SUCCESS;
 
-    if (!ppBufferCopy || !pdwBufferSize)
+    if (!ppBufferCopy || !pcbBuffer)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
     }
 
     *ppBufferCopy = NULL;
-    *pdwBufferSize = 0;
+    *pcbBuffer = 0;
 
-    if (!GetPayloadFromResource(hModule, dwRscId, &pRawData, &dwSize))
+    if (!LoadResourceData(hModule, dwRscId, &pRawData, &cbSize))
     {
-        FAIL_AND_EXIT_WIN32("GetPayloadFromResource", &dwError);
+        dwError = GetLastError();
+        FAIL_AND_EXIT_WIN32("LoadResourceData", &dwError);
     }
 
-    if (dwSize == 0)
+    if (cbSize == 0)
     {
         SetLastError(ERROR_NO_DATA);
         goto _END_OF_FUNCTION;
     }
 
-    pHeapCopy = HeapAlloc(GetProcessHeap(), 0, dwSize);
+    pHeapCopy = HeapAlloc(GetProcessHeap(), 0, cbSize);
     if (pHeapCopy == NULL)
     {
+        dwError = GetLastError();
         FAIL_AND_EXIT_WIN32("HeapAlloc", &dwError);
     }
 
-    memcpy(pHeapCopy, pRawData, dwSize);
+    memcpy(pHeapCopy, pRawData, cbSize);
     *ppBufferCopy = pHeapCopy;
-    *pdwBufferSize = dwSize;
+    *pcbBuffer = cbSize;
     bResult = TRUE;
 
 _END_OF_FUNCTION:
@@ -146,16 +151,16 @@ _END_OF_FUNCTION:
     {
         if (pHeapCopy != NULL)
         {
-            SecureZeroMemory(pHeapCopy, dwSize);
+            SecureZeroMemory(pHeapCopy, cbSize);
             HeapFree(GetProcessHeap(), 0, pHeapCopy);
         }
         if (ppBufferCopy != NULL)
         {
             *ppBufferCopy = NULL;
         }
-        if (pdwBufferSize != NULL)
+        if (pcbBuffer != NULL)
         {
-            *pdwBufferSize = 0;
+            *pcbBuffer = 0;
         }
         if (dwError != ERROR_SUCCESS)
         {

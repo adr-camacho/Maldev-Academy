@@ -59,27 +59,29 @@ VOID PrintErrorWin32(_In_ DWORD dwError)
 // 
 //                  Requiere los siguientes parametros:
 //                         - pBuffer: Un puntero al buffer cuyo contenido sera mostrado. 
-//                         - dwBufferSize: El numero de bytes contenidos en el buffer.
+//                         - cbBuffer: El numero de bytes contenidos en el buffer.
 // 
 //                  Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
 //----------------------------------------------------------------------------------------------------------------------------------
 #define HEX_DUMP_ROW_SIZE    16
 
-BOOL DumpHexData(_In_ PBYTE pBuffer, _In_ DWORD dwBufferSize)
+BOOL DumpHexData(
+    _In_ PBYTE pBuffer, 
+    _In_ SIZE_T cbBuffer)
 {
     BOOL bResult = FALSE;
 
-    if (!pBuffer || dwBufferSize == 0)
+    if (!pBuffer || cbBuffer == 0)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
     }
 
-    for (DWORD i = 0; i < dwBufferSize; i += HEX_DUMP_ROW_SIZE)
+    for (SIZE_T i = 0; i < cbBuffer; i += HEX_DUMP_ROW_SIZE)
     {
-        for (DWORD j = 0; j < HEX_DUMP_ROW_SIZE; j++)
+        for (SIZE_T j = 0; j < HEX_DUMP_ROW_SIZE; j++)
         {
-            if (i + j < dwBufferSize)
+            if (i + j < cbBuffer)
             {
                 printf("%02X ", pBuffer[i + j]);
             }
@@ -91,7 +93,7 @@ BOOL DumpHexData(_In_ PBYTE pBuffer, _In_ DWORD dwBufferSize)
 
         printf(" ");
 
-        for (DWORD j = 0; j < HEX_DUMP_ROW_SIZE && (i + j) < dwBufferSize; j++)
+        for (SIZE_T j = 0; j < HEX_DUMP_ROW_SIZE && (i + j) < cbBuffer; j++)
         {
             BYTE bChar = pBuffer[i + j];
             printf("%c", (bChar >= 0x20 && bChar <= 0x7E) ? bChar : '.');
@@ -115,47 +117,47 @@ _END_OF_FUNCTION:
 //                     que debe liberarlo posteriormente usando HeapFree.
 //
 //                     Requiere los siguientes parametros:
-//                            - pInputBuffer: Un puntero al buffer de texto plano original que sera rellenado.
-//                            - dwInputSize: El tamaño del buffer de texto plano original, en bytes.
+//                            - pBuffer: Un puntero al buffer de texto plano original que sera rellenado.
+//                            - cbBuffer: El tamaño del buffer de texto plano original, en bytes.
 //                            - dwBlockSize: El tamaño de bloque para el calculo del relleno (ej. AES_BLOCK_SIZE, IPV4_BYTES_COUNT, 
 //                                           IPV6_HEX_BYTES_COUNT).
 //                            - ppPaddedBuffer: Un puntero a una variable que recibe la direccion del buffer con
 //                                              relleno recien asignado.
-//                            - pdwPaddedSize: Un puntero a una variable que recibe el tamaño total del buffer
+//                            - pcbPadded: Un puntero a una variable que recibe el tamaño total del buffer
 //                                             con relleno, en bytes.
 //
 //                     Devuelve TRUE si se procesa el buffer; FALSE si los parametros son invalidos.
 //----------------------------------------------------------------------------------------------------------------------------------
 BOOL PadBufferPkcs7(
-    _In_ PBYTE pInputBuffer,
-    _In_ DWORD dwInputSize,
+    _In_ PBYTE pBuffer,
+    _In_ SIZE_T cbBuffer,
     _In_ DWORD dwBlockSize,
     _Out_ PBYTE* ppPaddedBuffer,
-    _Out_ PDWORD pdwPaddedSize
+    _Out_ PSIZE_T pcbPadded
 )
 {
     PBYTE pbPaddedBuffer = NULL;
-    DWORD cbPaddedBuffer = 0x00;
+    SIZE_T cbPadded = 0x00;
     DWORD dwPadLength = 0x00;
     DWORD dwLastError = ERROR_SUCCESS;
     BOOL bResult = FALSE;
 
-    if (!pInputBuffer || dwInputSize == 0 || dwBlockSize == 0 || !ppPaddedBuffer || !pdwPaddedSize)
+    if (!pBuffer || cbBuffer == 0 || dwBlockSize == 0 || !ppPaddedBuffer || !pcbPadded)
     {
         SetLastError(ERROR_INVALID_PARAMETER);
         goto _END_OF_FUNCTION;
     }
 
     *ppPaddedBuffer = NULL;
-    *pdwPaddedSize = 0;
+    *pcbPadded = 0;
 
-    // La longitud de relleno se calcula restando el residuo de dwInputSize % dwBlockSize del tamaño de bloque indicado.
+    // La longitud de relleno se calcula restando el residuo de cbBuffer % dwBlockSize del tamaño de bloque indicado.
     // Cuando el tamaño de entrada ya es multiplo del tamaño de bloque, el residuo es 0 y dwPadLength iguala a dwBlockSize,
     // causando que se agregue un bloque de relleno completo segun lo requerido por PKCS#7.
-    dwPadLength = dwBlockSize - (dwInputSize % dwBlockSize);
-    cbPaddedBuffer = dwInputSize + dwPadLength;
+    dwPadLength = dwBlockSize - (cbBuffer % dwBlockSize);
+    cbPadded = cbBuffer + dwPadLength;
 
-    pbPaddedBuffer = (PBYTE)HeapAlloc(GetProcessHeap(), 0, cbPaddedBuffer);
+    pbPaddedBuffer = (PBYTE)HeapAlloc(GetProcessHeap(), 0, cbPadded);
     if (!pbPaddedBuffer)
     {
         dwLastError = GetLastError();
@@ -164,18 +166,18 @@ BOOL PadBufferPkcs7(
 
     // Despues de que el buffer se asigna, memcpy copia el texto plano original, mientras que memset llena la region
     // final con el valor de relleno.
-    memcpy(pbPaddedBuffer, pInputBuffer, dwInputSize);
-    memset(pbPaddedBuffer + dwInputSize, (BYTE)dwPadLength, dwPadLength);
+    memcpy(pbPaddedBuffer, pBuffer, cbBuffer);
+    memset(pbPaddedBuffer + cbBuffer, (BYTE)dwPadLength, dwPadLength);
 
     // Parametros de salida.
     *ppPaddedBuffer = pbPaddedBuffer;
-    *pdwPaddedSize = cbPaddedBuffer;
+    *pcbPadded = cbPadded;
     bResult = TRUE;
 
 _END_OF_FUNCTION:
     if (pbPaddedBuffer && !bResult)
     {
-        SecureZeroMemory(pbPaddedBuffer, dwPadLength);
+        SecureZeroMemory(pbPaddedBuffer, cbPadded);
         HeapFree(GetProcessHeap(), 0, pbPaddedBuffer);
     }
 
@@ -213,7 +215,7 @@ BOOL GenerateIpFormat(
         goto _END_OF_FUNCTION;
     }
 
-    *pszIp = 0x00;
+    *pszIp = NULL;
 
     if (dwIpFormat == IPV4_BYTES_COUNT)
     {
@@ -228,9 +230,7 @@ BOOL GenerateIpFormat(
         wnsprintfA(*pszIp, IPV4_STRING_SIZE, "%d.%d.%d.%d", pBytes[0], pBytes[1], pBytes[2], pBytes[3]);
 
         bResult = TRUE;
-    } 
-
-    if (dwIpFormat == IPV6_HEX_BYTES_COUNT)
+    } else if (dwIpFormat == IPV6_HEX_BYTES_COUNT)
     {
         // Parametro de salida.
         *pszIp = (CHAR*)HeapAlloc(GetProcessHeap(), 0, IPV6_STRING_SIZE);
@@ -253,6 +253,8 @@ BOOL GenerateIpFormat(
 _END_OF_FUNCTION:
     if (*pszIp && !bResult)
     {
+        // strlen no incluye el terminador null ('\0'), +1 para limpiarlo tambien
+        SecureZeroMemory(*pszIp, strlen(*pszIp) + 1);
         HeapFree(GetProcessHeap(), 0, *pszIp);
     }
     return bResult;
